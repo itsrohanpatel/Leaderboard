@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { doc, type Firestore, getDocFromServer, getFirestore } from 'firebase/firestore';
 
 interface FirebaseAppletConfig {
   projectId: string;
@@ -12,12 +12,20 @@ interface FirebaseAppletConfig {
   measurementId?: string;
 }
 
-const localConfigModules = import.meta.glob('../firebase-applet-config.json', {
-  eager: true,
-}) as Record<string, { default?: FirebaseAppletConfig }>;
+const viteEnv: Record<string, string | undefined> | undefined =
+  typeof import.meta !== 'undefined' && import.meta.env
+    ? (import.meta.env as Record<string, string | undefined>)
+    : undefined;
 
-function resolveFirebaseConfig(): FirebaseAppletConfig {
-  const rawJson = import.meta.env.VITE_FIREBASE_CONFIG;
+const localConfigModules: Record<string, { default?: FirebaseAppletConfig }> =
+  typeof import.meta !== 'undefined' && typeof import.meta.glob === 'function'
+    ? (import.meta.glob('../firebase-applet-config.json', {
+        eager: true,
+      }) as Record<string, { default?: FirebaseAppletConfig }>)
+    : {};
+
+function resolveFirebaseConfig(): FirebaseAppletConfig | null {
+  const rawJson = viteEnv?.VITE_FIREBASE_CONFIG;
   if (typeof rawJson === 'string' && rawJson.trim().length > 0) {
     try {
       const parsed = JSON.parse(rawJson) as Partial<FirebaseAppletConfig>;
@@ -30,19 +38,19 @@ function resolveFirebaseConfig(): FirebaseAppletConfig {
   }
 
   if (
-    import.meta.env.VITE_FIREBASE_API_KEY &&
-    import.meta.env.VITE_FIREBASE_PROJECT_ID &&
-    import.meta.env.VITE_FIREBASE_APP_ID &&
-    import.meta.env.VITE_FIREBASE_DATABASE_ID
+    viteEnv?.VITE_FIREBASE_API_KEY &&
+    viteEnv?.VITE_FIREBASE_PROJECT_ID &&
+    viteEnv?.VITE_FIREBASE_APP_ID &&
+    viteEnv?.VITE_FIREBASE_DATABASE_ID
   ) {
     return {
-      apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-      authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-      projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-      storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-      messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-      appId: import.meta.env.VITE_FIREBASE_APP_ID,
-      firestoreDatabaseId: import.meta.env.VITE_FIREBASE_DATABASE_ID,
+      apiKey: viteEnv.VITE_FIREBASE_API_KEY,
+      authDomain: viteEnv.VITE_FIREBASE_AUTH_DOMAIN,
+      projectId: viteEnv.VITE_FIREBASE_PROJECT_ID,
+      storageBucket: viteEnv.VITE_FIREBASE_STORAGE_BUCKET,
+      messagingSenderId: viteEnv.VITE_FIREBASE_MESSAGING_SENDER_ID,
+      appId: viteEnv.VITE_FIREBASE_APP_ID,
+      firestoreDatabaseId: viteEnv.VITE_FIREBASE_DATABASE_ID,
     };
   }
 
@@ -51,14 +59,26 @@ function resolveFirebaseConfig(): FirebaseAppletConfig {
     return localConfig;
   }
 
-  throw new Error(
-    'Missing Firebase configuration. Add FIREBASE_CONFIG in GitHub Actions secrets or provide firebase-applet-config.json locally.'
-  );
+  return null;
 }
 
 const firebaseConfig = resolveFirebaseConfig();
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+export const isFirebaseConfigured: boolean = Boolean(firebaseConfig);
+export const isDemoMode: boolean =
+  !isFirebaseConfigured || viteEnv?.VITE_DEMO_MODE === 'true';
+
+let cachedDb: Firestore | null = null;
+
+function initFirestore(): Firestore | null {
+  if (!firebaseConfig || isDemoMode) return null;
+  if (cachedDb) return cachedDb;
+  const app = initializeApp(firebaseConfig);
+  cachedDb = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  return cachedDb;
+}
+
+export const db: Firestore = (initFirestore() ?? (null as unknown as Firestore));
 
 export enum OperationType {
   CREATE = 'create',
@@ -90,6 +110,7 @@ export function handleFirestoreError(
 }
 
 async function testConnection() {
+  if (!isFirebaseConfigured || isDemoMode || !db) return;
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
@@ -99,4 +120,6 @@ async function testConnection() {
   }
 }
 
-testConnection();
+if (isFirebaseConfigured && !isDemoMode) {
+  testConnection();
+}

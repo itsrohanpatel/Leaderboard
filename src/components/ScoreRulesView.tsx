@@ -288,12 +288,12 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div className="lg:col-span-7 space-y-6">
+      <div className="lg:col-span-7 space-y-5">
         {canManageRules && !hasAllRecruitmentStages && (
-          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="ea-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#c81e1e]">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#C81E1E]" />
+              <p className="text-sm font-semibold text-[#0f2942] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#c81e1e]" />
                 <span>Sync Missing Default Rules</span>
               </p>
               <p className="text-xs text-slate-600">
@@ -305,7 +305,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
               type="button"
               disabled={applyingPresets}
               onClick={handleApplyPresets}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#C81E1E] rounded-lg hover:bg-[#A61717] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+              className="px-4 py-2 text-xs font-semibold text-white bg-[#c81e1e] rounded-xl hover:bg-[#a61717] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 rk-press"
             >
               {applyingPresets ? 'Syncing...' : 'Sync Default Rules'}
             </button>
@@ -315,9 +315,9 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
         {presetsApplied && (
           <div
             role="status"
-            className="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800 flex items-center gap-2"
+            className="px-4 py-3 rounded-2xl bg-[#ecfdf5] border border-emerald-200 text-xs font-medium text-emerald-900 flex items-center gap-2"
           >
-            <Check className="w-4 h-4 shrink-0" />
+            <Check className="w-4 h-4 text-[#059669] shrink-0" />
             <span>
               Starter rules synced (Stages 5/10/15/30, Naukri 30, Shine 50, LinkedIn 70, Google
               Review 5).
@@ -325,10 +325,10 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
           </div>
         )}
 
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-4 sm:px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="ea-card rounded-2xl overflow-hidden">
+          <div className="px-4 sm:px-5 py-4 border-b border-slate-200 bg-[#f9fafc] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-bold text-[#0f2942]">
                 Active Scoring Rules ({metrics.length})
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -342,7 +342,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                 type="button"
                 disabled={applyingPresets}
                 onClick={handleApplyPresets}
-                className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-[#0f2942] bg-white border border-slate-200 rounded-xl hover:bg-[#eef3f8] transition-colors whitespace-nowrap shrink-0 rk-press"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{applyingPresets ? 'Resetting...' : 'Reset Defaults'}</span>
@@ -353,15 +353,18 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
             {deleteMetricError && (
               <div
                 role="alert"
-                className="mx-4 sm:mx-5 mt-3 p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800"
+                className="mx-4 sm:mx-5 mt-3 p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
               >
                 {deleteMetricError}
               </div>
             )}
 
           {metrics.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
-              No scoring rules configured yet.
+            <div className="p-10 text-center">
+              <p className="text-sm font-medium text-[#0f2942]">No scoring rules configured yet.</p>
+              <p className="text-xs text-slate-500 mt-1">
+                Use the form below or sync default recruitment rules to get started.
+              </p>
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
@@ -375,14 +378,14 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                   <div
                     key={metric.id}
                     className={`px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 transition-colors ${
-                      isEditingThis ? 'bg-slate-50' : 'hover:bg-slate-50/70'
+                      isEditingThis ? 'bg-[#eef3f8]/75' : 'hover:bg-[#f9fafc]'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-sm font-medium text-slate-900 truncate">{metric.name}</p>
+                        <p className="text-sm font-semibold text-slate-900 truncate">{metric.name}</p>
                         {isNeg && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded shrink-0">
+                          <span className="px-2 py-0.5 text-[10px] font-semibold text-[#c81e1e] bg-[#fef2f2] border border-red-200 rounded-full shrink-0">
                             Penalty
                           </span>
                         )}
@@ -396,8 +399,8 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                       <div className="text-left sm:text-right font-mono tabular-nums">
                         <p
-                          className={`text-sm font-semibold ${
-                            isNeg ? 'text-[#C81E1E]' : 'text-emerald-700'
+                          className={`text-sm font-bold ${
+                            isNeg ? 'text-[#c81e1e]' : 'text-[#059669]'
                           }`}
                         >
                           {net >= 0 ? `+${net}` : net} pts
@@ -416,7 +419,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                                 type="button"
                                 disabled={isDeletingThis}
                                 onClick={() => setConfirmDeleteMetricId(null)}
-                                className="px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                                className="px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
                               >
                                 Cancel
                               </button>
@@ -424,7 +427,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                                 type="button"
                                 disabled={isDeletingThis}
                                 onClick={() => handleDeleteMetricConfirm(metric.id)}
-                                className="px-2.5 py-1.5 text-xs font-semibold text-white bg-[#C81E1E] rounded-md hover:bg-[#A61717] disabled:opacity-60"
+                                className="px-2.5 py-1.5 text-xs font-semibold text-white bg-[#c81e1e] rounded-lg hover:bg-[#a61717] disabled:opacity-60"
                               >
                                 {isDeletingThis ? 'Removing...' : 'Confirm'}
                               </button>
@@ -435,7 +438,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                                 type="button"
                                 aria-label={`Edit ${metric.name}`}
                                 onClick={() => startEditMetric(metric)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-md transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#0f2942] bg-white border border-slate-200 hover:bg-[#eef3f8] rounded-lg transition-colors"
                               >
                                 <Pencil className="w-3 h-3" />
                                 <span>Edit</span>
@@ -447,7 +450,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                                   setConfirmDeleteMetricId(metric.id);
                                   setDeleteMetricError(null);
                                 }}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 rounded-md transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#c81e1e] bg-[#fef2f2] border border-red-200 hover:bg-red-100 rounded-lg transition-colors"
                               >
                                 <Trash2 className="w-3 h-3" />
                                 <span>Remove</span>
@@ -468,10 +471,10 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
           <form
             ref={formRef}
             onSubmit={handleMetricSubmit}
-            className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
+            className="ea-card rounded-2xl p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-bold text-[#0f2942]">
                 {editingMetricId ? 'Edit Rule Points' : 'Add Bonus or Negative Rule'}
               </h3>
               {editingMetricId && (
@@ -496,7 +499,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                       key={tpl.name}
                       type="button"
                       onClick={() => applyNegativeTemplate(tpl)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 rounded-md transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#c81e1e] bg-[#fef2f2] border border-red-200 hover:bg-red-100 rounded-full transition-colors rk-press"
                     >
                       <Minus className="w-3 h-3" />
                       <span>
@@ -509,7 +512,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
             )}
 
             {metricError && (
-              <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">
+              <div className="p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800">
                 {metricError}
               </div>
             )}
@@ -526,7 +529,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                   value={metricName}
                   onChange={(e) => setMetricName(e.target.value)}
                   placeholder="e.g. Offer Backout, Urgent Closure"
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+                  className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 focus:border-[#0f2942]"
                 />
               </div>
               <div className="sm:col-span-4">
@@ -537,15 +540,15 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                   <div
                     role="group"
                     aria-label="Point sign"
-                    className="inline-flex rounded-lg border border-slate-300 overflow-hidden shrink-0"
+                    className="inline-flex rounded-xl border border-slate-200 overflow-hidden shrink-0"
                   >
                     <button
                       type="button"
                       onClick={() => togglePointSign(false)}
                       aria-label="Positive points"
-                      className={`px-2 py-2 text-xs font-bold transition-colors ${
+                      className={`px-2.5 py-2 text-xs font-bold transition-colors ${
                         !isNegativeMode
-                          ? 'bg-emerald-600 text-white'
+                          ? 'bg-[#059669] text-white'
                           : 'bg-white text-slate-600 hover:bg-slate-50'
                       }`}
                     >
@@ -555,9 +558,9 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                       type="button"
                       onClick={() => togglePointSign(true)}
                       aria-label="Negative points"
-                      className={`px-2 py-2 text-xs font-bold transition-colors ${
+                      className={`px-2.5 py-2 text-xs font-bold transition-colors ${
                         isNegativeMode
-                          ? 'bg-[#C81E1E] text-white'
+                          ? 'bg-[#c81e1e] text-white'
                           : 'bg-white text-slate-600 hover:bg-slate-50'
                       }`}
                     >
@@ -572,7 +575,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                     max={VALIDATION_LIMITS.MAX_BASE_POINTS}
                     value={defaultPoints}
                     onChange={(e) => setDefaultPoints(e.target.value)}
-                    className="w-full min-w-0 px-2.5 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+                    className="w-full min-w-0 px-2.5 py-2 text-sm font-mono tabular-nums bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 focus:border-[#0f2942]"
                   />
                 </div>
               </div>
@@ -588,7 +591,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                   max={VALIDATION_LIMITS.MAX_MULTIPLIER}
                   value={multiplier}
                   onChange={(e) => setMultiplier(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+                  className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 focus:border-[#0f2942]"
                 />
               </div>
             </div>
@@ -604,7 +607,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                 value={metricDesc}
                 onChange={(e) => setMetricDesc(e.target.value)}
                 placeholder="When teammates should select this category"
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 focus:border-[#0f2942]"
               />
             </div>
 
@@ -612,10 +615,10 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
               <button
                 type="submit"
                 disabled={savingMetric}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded-lg disabled:opacity-60 transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded-xl disabled:opacity-60 transition-colors whitespace-nowrap rk-press ${
                   isNegativeMode
-                    ? 'bg-[#C81E1E] hover:bg-[#A61717]'
-                    : 'bg-[#0F2942] hover:bg-[#163A5F]'
+                    ? 'bg-[#c81e1e] hover:bg-[#a61717]'
+                    : 'bg-[#0f2942] hover:bg-[#163a5f]'
                 }`}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -632,7 +635,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
             </div>
           </form>
         ) : (
-          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="ea-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <Shield className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
               <p className="text-xs text-slate-600 leading-relaxed">
@@ -645,7 +648,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
               <button
                 type="button"
                 onClick={() => onRequireLogin('Sign in with your Score Admin email to edit or remove rules.')}
-                className="px-3.5 py-2 text-xs font-semibold text-white bg-[#0F2942] hover:bg-[#163A5F] rounded-lg whitespace-nowrap shrink-0"
+                className="px-3.5 py-2 text-xs font-semibold text-white bg-[#0f2942] hover:bg-[#163a5f] rounded-xl whitespace-nowrap shrink-0 rk-press"
               >
                 Sign In as Admin
               </button>
@@ -654,9 +657,9 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
         )}
       </div>
 
-      <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 space-y-5">
+      <div className="lg:col-span-5 ea-card rounded-2xl p-5 space-y-5">
         <div>
-          <h3 className="text-base font-semibold text-slate-900">
+          <h3 className="text-base font-bold text-[#0f2942]">
             Scoring Policy &amp; Mechanics
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -674,13 +677,13 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                 type="button"
                 disabled={!canManageRules}
                 onClick={() => setScoringPolicy('cumulative')}
-                className={`w-full text-left p-3 rounded-lg border transition-colors ${
+                className={`w-full text-left p-3.5 rounded-xl border transition-colors ${
                   scoringPolicy === 'cumulative'
-                    ? 'border-[#0F2942] bg-[#0F2942]/5'
-                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                    ? 'border-[#0f2942] bg-[#eef3f8]/70'
+                    : 'border-slate-200 bg-white hover:bg-[#f9fafc]'
                 } disabled:opacity-75`}
               >
-                <p className="text-xs font-semibold text-slate-900">
+                <p className="text-xs font-bold text-[#0f2942]">
                   Cumulative Scoring (10 + 15 + 30 = 55 pts)
                 </p>
                 <p className="text-[11px] text-slate-600 mt-0.5">
@@ -692,13 +695,13 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                 type="button"
                 disabled={!canManageRules}
                 onClick={() => setScoringPolicy('stage_specific')}
-                className={`w-full text-left p-3 rounded-lg border transition-colors ${
+                className={`w-full text-left p-3.5 rounded-xl border transition-colors ${
                   scoringPolicy === 'stage_specific'
-                    ? 'border-[#0F2942] bg-[#0F2942]/5'
-                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                    ? 'border-[#0f2942] bg-[#eef3f8]/70'
+                    : 'border-slate-200 bg-white hover:bg-[#f9fafc]'
                 } disabled:opacity-75`}
               >
-                <p className="text-xs font-semibold text-slate-900">
+                <p className="text-xs font-bold text-[#0f2942]">
                   Stage-Specific Only (Highest Stage Counts)
                 </p>
                 <p className="text-[11px] text-slate-600 mt-0.5">
@@ -724,13 +727,13 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                 setDailyTarget(e.target.value);
                 if (dailyTargetError) setDailyTargetError(null);
               }}
-              className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg disabled:bg-slate-50 disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+              className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-200 rounded-xl disabled:bg-[#f9fafc] disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 focus:border-[#0f2942]"
             />
             <p className="text-[11px] text-slate-500 mt-1">
               Shared daily goal displayed in the Quick Score header ring (default 100 pts).
             </p>
             {dailyTargetError && (
-              <p role="alert" className="text-[11px] text-red-700 mt-1 font-medium">
+              <p role="alert" className="text-[11px] text-[#c81e1e] mt-1 font-medium">
                 {dailyTargetError}
               </p>
             )}
@@ -747,7 +750,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
               maxLength={VALIDATION_LIMITS.MAX_BOARD_NAME_LEN}
               value={boardName}
               onChange={(e) => setBoardName(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg disabled:bg-slate-50 disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+              className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl disabled:bg-[#f9fafc] disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 focus:border-[#0f2942]"
             />
           </div>
 
@@ -762,7 +765,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
               maxLength={VALIDATION_LIMITS.MAX_BOARD_DESC_LEN}
               value={boardDesc}
               onChange={(e) => setBoardDesc(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg disabled:bg-slate-50 disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+              className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl disabled:bg-[#f9fafc] disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 focus:border-[#0f2942]"
             />
           </div>
 
@@ -778,13 +781,13 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
               value={scoringNotes}
               onChange={(e) => setScoringNotes(e.target.value)}
               placeholder="Explain how points, cumulative stages, or penalties apply for your RK HR team..."
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg disabled:bg-slate-50 disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+              className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl disabled:bg-[#f9fafc] disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 focus:border-[#0f2942]"
             />
           </div>
 
           {canManageRules && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-emerald-700 font-medium flex items-center gap-1">
+              <span className="text-xs text-[#059669] font-medium flex items-center gap-1">
                 {notesSaved && (
                   <>
                     <Check className="w-3.5 h-3.5" />
@@ -795,7 +798,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
               <button
                 type="submit"
                 disabled={savingNotes}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#0F2942] rounded-lg hover:bg-[#163A5F] disabled:opacity-60 transition-colors"
+                className="px-4 py-2 text-xs font-semibold text-white bg-[#0f2942] rounded-xl hover:bg-[#163a5f] disabled:opacity-60 transition-colors rk-press"
               >
                 {savingNotes ? 'Saving...' : 'Save Policy & Settings'}
               </button>

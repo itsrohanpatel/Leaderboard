@@ -988,12 +988,12 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
   // Strict privacy gate: Carry Forward cannot be viewed without signing in
   if (!session) {
     return (
-      <div className="rk-view-enter rounded-xl border border-slate-200 bg-white px-6 py-14 text-center max-w-lg mx-auto my-6 space-y-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-[#0F2942]">
+      <div className="rk-view-enter ea-card ea-shadow-float rounded-2xl px-6 py-14 text-center max-w-lg mx-auto my-6 space-y-4">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eef3f8] text-[#0f2942]">
           <Lock className="h-6 w-6" />
         </div>
         <div className="space-y-1.5">
-          <h1 className="text-lg font-bold text-[#0F2942]">
+          <h1 className="text-lg font-bold text-[#0f2942]">
             Sign in to view Carry Forward
           </h1>
           <p className="text-sm text-slate-600">
@@ -1003,7 +1003,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
         <button
           type="button"
           onClick={onRequestSignIn}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#C81E1E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#A61717] rk-press"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#c81e1e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#a61717] rk-press"
         >
           Sign In
         </button>
@@ -1016,10 +1016,10 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
       {/* Feedback banner */}
       {feedback && (
         <div
-          className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-sm rk-collapse-in ${
+          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm rk-collapse-in ${
             feedback.type === 'ok'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-              : 'border-red-200 bg-red-50 text-red-900'
+              ? 'border-emerald-200 bg-[#ecfdf5] text-emerald-900'
+              : 'border-red-200 bg-[#fef2f2] text-red-900'
           }`}
         >
           <span>{feedback.text}</span>
@@ -1036,13 +1036,13 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
 
       {/* Seed error notice */}
       {seedError && isAdmin && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-[#fef3c7]/70 px-4 py-3 text-sm text-amber-950">
           <span>Could not finish preloading the December 2026 sheet: {seedError}</span>
           {onRetrySeed && (
             <button
               type="button"
               onClick={onRetrySeed}
-              className="rounded-md bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800 rk-press"
+              className="rounded-lg bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800 rk-press"
             >
               Retry Preload
             </button>
@@ -1052,7 +1052,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
 
       {/* Admin notice for missing past working days (e.g. Dec 23–24) */}
       {isAdmin && missingPastDates.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50/90 px-4 py-2.5 text-xs text-amber-950">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-[#fef3c7]/60 px-4 py-2.5 text-xs text-amber-950">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-bold">Unlogged past working {missingPastDates.length === 1 ? 'day' : 'days'}:</span>
             {missingPastDates.map((dk) => (
@@ -1060,7 +1060,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                 key={dk}
                 type="button"
                 onClick={() => openFillDateModal(dk)}
-                className="rounded border border-amber-300 bg-white px-2 py-0.5 font-semibold tabular-nums text-amber-950 hover:bg-amber-100 rk-press"
+                className="rounded-lg border border-amber-300 bg-white px-2.5 py-0.5 font-semibold tabular-nums text-amber-950 hover:bg-amber-100 rk-press"
                 title={`Fill all recruiters for ${formatShortSheetDate(dk)}`}
               >
                 {formatShortSheetDate(dk)}
@@ -1074,10 +1074,10 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
             <button
               type="button"
               onClick={handleCopyMissingWhatsApp}
-              className="inline-flex items-center gap-1 rounded border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-950 hover:bg-amber-100 rk-press"
+              className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-950 hover:bg-amber-100 rk-press"
             >
               {copiedMissingWa ? (
-                <Check className="h-3.5 w-3.5 text-emerald-700" />
+                <Check className="h-3.5 w-3.5 text-[#059669]" />
               ) : (
                 <MessageSquare className="h-3.5 w-3.5" />
               )}
@@ -1086,7 +1086,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
             <button
               type="button"
               onClick={() => openHolidayEditorForDate(missingPastDates[missingPastDates.length - 1])}
-              className="rounded border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-950 hover:bg-amber-100 rk-press"
+              className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-950 hover:bg-amber-100 rk-press"
             >
               Mark Holiday
             </button>
@@ -1098,9 +1098,9 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
       {isAdmin && (
         <section
           aria-label="Today's Live CV Pulse"
-          className="rounded-xl border border-slate-200 bg-white overflow-hidden"
+          className="ea-card rounded-2xl overflow-hidden"
         >
-          <div className="h-1 bg-[#0F2942]" />
+          <div className="h-1 bg-gradient-to-r from-[#0f2942] via-[#163a5f] to-[#059669]" />
           <div className="p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
@@ -1108,21 +1108,21 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                   <div className="flex items-center gap-2">
                     <span
                       className={`inline-block h-2 w-2 rounded-full ${
-                        isPulseToday ? 'bg-emerald-500' : 'bg-slate-400'
+                        isPulseToday ? 'bg-[#059669] animate-pulse' : 'bg-slate-400'
                       }`}
                     />
-                    <h2 className="text-base font-bold tracking-tight text-[#0F2942]">
+                    <h2 className="text-base font-bold tracking-tight text-[#0f2942]">
                       {isPulseToday ? "Today's Live CV Pulse" : 'Daily CV Pulse'}
                     </h2>
                   </div>
 
                   {/* Leaderboard-style Day Stepper */}
-                  <div className="inline-flex items-center bg-[#0F2942] border border-[#163A5F] rounded-lg p-0.5 shrink-0">
+                  <div className="inline-flex items-center bg-[#0f2942] border border-[#163a5f] rounded-xl p-0.5 shrink-0">
                     <button
                       type="button"
                       aria-label="Previous day"
                       onClick={() => shiftPulseDate(-1)}
-                      className="p-1 text-slate-200 hover:text-white hover:bg-white/10 rounded-md transition-colors"
+                      className="p-1 text-slate-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
@@ -1133,7 +1133,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                       type="button"
                       aria-label="Next day"
                       onClick={() => shiftPulseDate(1)}
-                      className="p-1 text-slate-200 hover:text-white hover:bg-white/10 rounded-md transition-colors"
+                      className="p-1 text-slate-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
@@ -1143,7 +1143,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setPulseDateKey(todayDateKey)}
-                      className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-[#0F2942] hover:bg-slate-100 rk-press"
+                      className="rounded-lg border border-slate-200 bg-[#f9fafc] px-2.5 py-1 text-[11px] font-semibold text-[#0f2942] hover:bg-[#eef3f8] rk-press"
                     >
                       Back to Today
                     </button>
@@ -1152,18 +1152,18 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
 
                 {!pulseSummary.isHoliday && (
                   <p className="text-xs text-slate-600 tabular-nums">
-                    Day total: <span className="font-bold text-[#0F2942]">{pulseSummary.teamActual} CVs</span> done out of{' '}
-                    <span className="font-bold text-[#0F2942]">{pulseSummary.teamTarget} target</span> ·{' '}
+                    Day total: <span className="font-bold text-[#0f2942]">{pulseSummary.teamActual} CVs</span> done out of{' '}
+                    <span className="font-bold text-[#0f2942]">{pulseSummary.teamTarget} target</span> ·{' '}
                     {pulseSummary.counts.fullDay} Full · {pulseSummary.counts.halfDay} Half · {pulseSummary.counts.leave} Leave ·{' '}
                     {pulseSummary.counts.pending} Pending ·{' '}
-                    <span className="font-semibold text-emerald-700">{pulseSummary.counts.met} Met</span>
+                    <span className="font-semibold text-[#059669]">{pulseSummary.counts.met} Met</span>
                   </p>
                 )}
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 {pulseSummary.isHoliday && (
-                  <span className="text-xs font-semibold text-amber-900 bg-amber-100 px-2.5 py-1 rounded">
+                  <span className="text-xs font-semibold text-[#b45309] bg-[#fef3c7] border border-amber-200 px-2.5 py-1 rounded-full">
                     Holiday · {pulseSummary.holidayLabel}
                   </span>
                 )}
@@ -1171,7 +1171,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => openFillDateModal(pulseDateKey)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F2942] hover:bg-slate-50 rk-press"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0f2942] hover:bg-[#eef3f8] rk-press"
                   >
                     <ListChecks className="h-3.5 w-3.5" />
                     <span>Fill Day</span>
@@ -1180,10 +1180,10 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyDailyWhatsApp}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 rk-press"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-[#ecfdf5] px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 rk-press"
                 >
                   {copiedDailyWa ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-700" />
+                    <Check className="h-3.5 w-3.5 text-[#059669]" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
@@ -1195,7 +1195,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
             {!pulseSummary.isHoliday && (
               <>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                  <div className="rounded-lg border border-[#0F2942]/20 bg-[#0F2942] px-3.5 py-2.5 text-white">
+                  <div className="rounded-xl border border-[#0f2942]/20 bg-gradient-to-br from-[#0f2942] to-[#163a5f] px-4 py-3 text-white">
                     <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-300">
                       Total CVs {isPulseToday ? 'Today' : formatShortSheetDate(pulseDateKey)}
                     </div>
@@ -1204,41 +1204,41 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                       <span className="text-sm font-medium text-slate-300">/ {pulseSummary.teamTarget}</span>
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
+                  <div className="ea-card-elevated rounded-xl px-4 py-3">
                     <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                       Team Target
                     </div>
-                    <div className="mt-1 text-2xl font-bold text-[#0F2942] tabular-nums">
+                    <div className="mt-1 text-2xl font-bold text-[#0f2942] tabular-nums">
                       {pulseSummary.teamTarget}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
+                  <div className="ea-card-elevated rounded-xl px-4 py-3">
                     <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                       Remaining
                     </div>
                     <div
                       className={`mt-1 text-2xl font-bold tabular-nums ${
                         pulseSummary.remaining === 0 && pulseSummary.teamTarget > 0
-                          ? 'text-emerald-700'
-                          : 'text-[#C81E1E]'
+                          ? 'text-[#059669]'
+                          : 'text-[#c81e1e]'
                       }`}
                     >
                       {pulseSummary.remaining}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 flex flex-col justify-between">
+                  <div className="ea-card-elevated rounded-xl px-4 py-3 flex flex-col justify-between">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                         Progress
                       </span>
-                      <span className="text-lg font-bold text-[#0F2942] tabular-nums">
+                      <span className="text-lg font-bold text-[#0f2942] tabular-nums">
                         {pulseSummary.completionPct}%
                       </span>
                     </div>
                     <div className="mt-2 h-2 w-full rounded-full bg-slate-200 overflow-hidden">
                       <div
-                        className={`h-full transition-all duration-300 ${
-                          pulseSummary.completionPct >= 100 ? 'bg-emerald-600' : 'bg-[#0F2942]'
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          pulseSummary.completionPct >= 100 ? 'bg-[#059669]' : 'bg-[#0f2942]'
                         }`}
                         style={{ width: `${pulseSummary.completionPct}%` }}
                       />
@@ -1253,14 +1253,14 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                       key={row.columnId}
                       type="button"
                       onClick={() => openCellEditor(row.columnId, pulseDateKey)}
-                      className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors rk-press ${
+                      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors rk-press ${
                         row.status === 'leave'
-                          ? 'border-slate-200 bg-slate-50 hover:border-slate-300'
+                          ? 'border-slate-200 bg-[#f9fafc] hover:border-slate-300'
                           : row.highlighted
-                          ? 'border-amber-300 bg-[#FEF9C3]/70 hover:bg-[#FEF9C3]'
+                          ? 'border-amber-300 bg-[#fef3c7]/55 hover:bg-[#fef3c7]/80'
                           : row.isMet
-                          ? 'border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50'
-                          : 'border-slate-200 bg-white hover:border-[#0F2942]/40'
+                          ? 'border-emerald-200 bg-[#ecfdf5]/70 hover:bg-[#ecfdf5]'
+                          : 'border-slate-200 bg-white hover:border-[#0f2942]/40'
                       }`}
                     >
                       <div className="min-w-0">
@@ -1308,10 +1308,10 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
       )}
 
       {/* Header & Controls Toolbar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
+      <div className="ea-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-[#0F2942]">
+            <h1 className="text-xl font-bold tracking-tight text-[#0f2942]">
               CV Tracker &amp; Carry Forward
             </h1>
             <p className="mt-0.5 text-xs sm:text-sm text-slate-600 tabular-nums">
@@ -1326,7 +1326,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                 type="button"
                 onClick={() => openFillDateModal(missingPastDates[0] || todayDateKey)}
                 disabled={visibleColumns.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#C81E1E] px-3 py-2 text-xs font-semibold text-white hover:bg-[#A61717] disabled:opacity-50 rk-press"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#c81e1e] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#a61717] disabled:opacity-50 rk-press"
               >
                 <ListChecks className="h-3.5 w-3.5" />
                 Fill Date
@@ -1337,7 +1337,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
               type="button"
               onClick={handleExportCsv}
               disabled={visibleRawColumns.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50 rk-press"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-[#f9fafc] disabled:opacity-50 rk-press"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
@@ -1348,12 +1348,12 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => openPanel('alerts')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold rk-press ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold rk-press ${
                     adminPanel === 'alerts'
-                      ? 'border-[#0F2942] bg-[#0F2942] text-white'
+                      ? 'border-[#0f2942] bg-[#0f2942] text-white'
                       : unreadAlerts.length > 0
-                      ? 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-amber-300 bg-[#fef3c7]/70 text-amber-950 hover:bg-[#fef3c7]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-[#f9fafc]'
                   }`}
                 >
                   <Bell className="h-3.5 w-3.5" />
@@ -1365,10 +1365,10 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => openPanel('holidays')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold rk-press ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold rk-press ${
                     adminPanel === 'holidays'
-                      ? 'border-[#0F2942] bg-[#0F2942] text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#0f2942] bg-[#0f2942] text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-[#f9fafc]'
                   }`}
                 >
                   <CalendarOff className="h-3.5 w-3.5" />
@@ -1380,10 +1380,10 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => openPanel('settings')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold rk-press ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold rk-press ${
                     adminPanel === 'settings'
-                      ? 'border-[#0F2942] bg-[#0F2942] text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#0f2942] bg-[#0f2942] text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-[#f9fafc]'
                   }`}
                 >
                   <Settings2 className="h-3.5 w-3.5" />
@@ -1392,12 +1392,12 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => openPanel('columns')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold rk-press ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold rk-press ${
                     adminPanel === 'columns'
-                      ? 'border-[#0F2942] bg-[#0F2942] text-white'
+                      ? 'border-[#0f2942] bg-[#0f2942] text-white'
                       : missingTeamMembers.length > 0
-                      ? 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-amber-300 bg-[#fef3c7]/70 text-amber-950 hover:bg-[#fef3c7]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-[#f9fafc]'
                   }`}
                 >
                   <Users className="h-3.5 w-3.5" />
@@ -1415,12 +1415,12 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
           <div className="flex flex-wrap items-center gap-2">
             <div ref={monthPickerRef} className="relative">
-              <div className="inline-flex items-center bg-[#0F2942] border border-[#163A5F] rounded-lg p-0.5 shrink-0">
+              <div className="inline-flex items-center bg-[#0f2942] border border-[#163a5f] rounded-xl p-0.5 shrink-0">
                 <button
                   type="button"
                   aria-label={selectedMonth === 'all' ? 'Previous year' : 'Previous month'}
                   onClick={() => shiftSelectedPeriod(-1)}
-                  className="p-1.5 text-slate-200 hover:text-white hover:bg-white/10 rounded-md transition-colors"
+                  className="p-1.5 text-slate-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
@@ -1429,7 +1429,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                   onClick={() => setMonthPickerOpen((open) => !open)}
                   aria-expanded={monthPickerOpen}
                   title="Click to jump to any month or year"
-                  className="px-2.5 py-1 text-xs font-semibold text-white font-display min-w-[118px] text-center whitespace-nowrap hover:bg-white/10 rounded-md transition-colors"
+                  className="px-2.5 py-1 text-xs font-semibold text-white font-display min-w-[118px] text-center whitespace-nowrap hover:bg-white/10 rounded-lg transition-colors"
                 >
                   {selectedPeriodLabel}
                 </button>
@@ -1437,14 +1437,14 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                   type="button"
                   aria-label={selectedMonth === 'all' ? 'Next year' : 'Next month'}
                   onClick={() => shiftSelectedPeriod(1)}
-                  className="p-1.5 text-slate-200 hover:text-white hover:bg-white/10 rounded-md transition-colors"
+                  className="p-1.5 text-slate-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
               {monthPickerOpen && (
-                <div className="absolute left-0 top-full mt-2 z-40 w-64 rounded-xl border border-slate-200 bg-white shadow-xl p-3 space-y-2.5 rk-collapse-in">
+                <div className="absolute left-0 top-full mt-2 z-40 w-64 rounded-2xl border border-slate-200 bg-white ea-shadow-float p-3 space-y-2.5 rk-collapse-in">
                   {/* Year switcher */}
                   <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                     <button
@@ -1558,7 +1558,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
       {loaded && !liveToday.isHoliday && activeQuickColumn && (
         <section
           aria-label="Quick log today"
-          className="rounded-xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          className="ea-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
             <span className="text-xs font-bold uppercase tracking-wide text-[#0F2942]">
@@ -1699,7 +1699,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
 
       {/* Admin Panel: Check-In Alerts */}
       {isAdmin && adminPanel === 'alerts' && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3 rk-collapse-in">
+        <section className="ea-card rounded-2xl p-4 sm:p-5 space-y-3 rk-collapse-in">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-[#0F2942]">
@@ -1781,7 +1781,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
 
       {/* Admin Panel: Custom Holidays */}
       {isAdmin && adminPanel === 'holidays' && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 rk-collapse-in">
+        <section className="ea-card rounded-2xl p-4 sm:p-5 space-y-4 rk-collapse-in">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-[#0F2942]">Company &amp; Custom Holidays</h3>
@@ -1886,7 +1886,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
 
       {/* Admin Panel: Target Rules */}
       {isAdmin && adminPanel === 'settings' && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 rk-collapse-in">
+        <section className="ea-card rounded-2xl p-4 sm:p-5 space-y-4 rk-collapse-in">
           <div>
             <h3 className="text-sm font-bold text-[#0F2942]">Admin Target Rules</h3>
             <p className="text-xs text-slate-500">
@@ -1999,7 +1999,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
 
       {/* Admin Panel: Columns & Schedules */}
       {isAdmin && adminPanel === 'columns' && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-5 rk-collapse-in">
+        <section className="ea-card rounded-2xl p-4 sm:p-5 space-y-5 rk-collapse-in">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-[#0F2942]">
@@ -2289,14 +2289,17 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
 
       {/* Loading / Empty State */}
       {!loaded || seeding ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-          {seeding
-            ? 'Loading December 2026 Carry Forward sheet…'
-            : 'Syncing Carry Forward sheet…'}
+        <div className="ea-card rounded-2xl p-10 text-center space-y-2">
+          <div className="mx-auto h-5 w-5 rounded-full border-2 border-[#0f2942] border-t-transparent animate-spin" />
+          <p className="text-sm font-medium text-[#0f2942]">
+            {seeding
+              ? 'Loading December 2026 Carry Forward sheet…'
+              : 'Syncing Carry Forward sheet…'}
+          </p>
         </div>
       ) : visibleColumns.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center space-y-2">
-          <h3 className="text-base font-bold text-[#0F2942]">No visible recruiter columns yet</h3>
+        <div className="ea-card rounded-2xl p-10 text-center space-y-2">
+          <h3 className="text-base font-bold text-[#0f2942]">No visible recruiter columns yet</h3>
           <p className="text-sm text-slate-600">
             Columns become visible to teammates as soon as they sign in or an admin opens the Carry Forward tab.
           </p>
@@ -2311,14 +2314,14 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
               return (
                 <div
                   key={item.column.columnId}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 space-y-1"
+                  className="ea-card rounded-xl px-3.5 py-2.5 space-y-1"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="truncate text-xs font-bold text-[#0F2942]">
+                    <span className="truncate text-xs font-bold text-[#0f2942]">
                       {item.column.displayName}
                     </span>
                     {item.column.scheduleMode === 'half' && (
-                      <span className="text-[10px] font-semibold text-amber-800">Half</span>
+                      <span className="text-[10px] font-semibold text-[#b45309] bg-[#fef3c7] px-1.5 py-0.5 rounded-full">Half</span>
                     )}
                   </div>
                   <div className="flex items-baseline justify-between gap-2 tabular-nums">
@@ -2329,7 +2332,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                       <span className="text-[10px] text-slate-500 ml-1">CVs</span>
                     </div>
                     <div className="text-right">
-                      <span className="text-sm font-bold text-[#C81E1E]">
+                      <span className={`text-sm font-bold ${summary.totalShortfall > 0 ? 'text-[#c81e1e]' : 'text-[#059669]'}`}>
                         {summary.totalShortfall}
                       </span>
                       <span className="text-[10px] text-slate-500 ml-1">CF</span>
@@ -2345,14 +2348,14 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
           </div>
 
           {/* Mobile Single-Recruiter Sheet */}
-          <div className="md:hidden rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-3.5 py-2.5">
-              <label className="text-xs font-semibold text-[#0F2942] shrink-0">Recruiter</label>
+          <div className="md:hidden ea-card rounded-2xl overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-[#f9fafc] px-3.5 py-2.5">
+              <label className="text-xs font-semibold text-[#0f2942] shrink-0">Recruiter</label>
               {visibleColumns.length > 1 ? (
                 <select
                   value={activeMobileColumnId}
                   onChange={(e) => setMobileColumnId(e.target.value)}
-                  className="flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900"
+                  className="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900"
                 >
                   {visibleColumns.map((item) => (
                     <option key={item.column.columnId} value={item.column.columnId}>
@@ -2362,22 +2365,22 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                   ))}
                 </select>
               ) : (
-                <span className="text-sm font-bold text-[#0F2942]">
+                <span className="text-sm font-bold text-[#0f2942]">
                   {mobileColumnItem?.column.displayName}
                   {mobileColumnItem?.column.scheduleMode === 'half' ? ' (Half)' : ''}
                 </span>
               )}
             </div>
             {mobileColumnItem && (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto ea-scroll">
                 <table className="w-full text-xs border-collapse tabular-nums">
                   <thead>
-                    <tr className="bg-[#CFE2F3] text-[#0F2942] border-b border-slate-300">
-                      <th className="py-2 px-3 text-left font-bold">Date</th>
-                      <th className="py-2 px-3 text-center font-bold">
+                    <tr className="bg-[#e6eef6] text-[#0f2942] border-b border-slate-300">
+                      <th className="py-2.5 px-3 text-left font-bold">Date</th>
+                      <th className="py-2.5 px-3 text-center font-bold">
                         {mobileColumnItem.column.displayName}
                       </th>
-                      <th className="py-2 px-3 text-center font-bold">
+                      <th className="py-2.5 px-3 text-center font-bold">
                         Carry forward
                       </th>
                     </tr>
@@ -2388,7 +2391,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                         return (
                           <tr
                             key={row.dateKey}
-                            className="bg-[#FEF08A] border-b border-amber-300 text-amber-950 font-semibold"
+                            className="bg-[#fef3c7] border-b border-amber-300 text-amber-950 font-semibold"
                           >
                             <td className="py-1.5 px-3 whitespace-nowrap">{row.dateLabel}</td>
                             <td className="py-1.5 px-3 text-center" colSpan={2}>
@@ -2407,7 +2410,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                             editable && openCellEditor(mobileColumnItem.column.columnId, row.dateKey)
                           }
                           className={`border-b border-slate-200 ${
-                            isToday ? 'bg-blue-50/50' : 'bg-white'
+                            isToday ? 'bg-[#eef3f8]/70' : 'bg-white'
                           } ${editable ? 'active:bg-slate-100' : ''}`}
                         >
                           <td className="py-2 px-3 font-medium text-slate-800 whitespace-nowrap">
@@ -2420,7 +2423,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                           >
                             {cell?.doneDisplay}
                             {cell?.schedule.isTempHalfDay && cell?.status !== 'leave' && (
-                              <span className="ml-1 text-[9px] font-bold text-amber-800">HD</span>
+                              <span className="ml-1 text-[9px] font-bold text-[#b45309]">HD</span>
                             )}
                           </td>
                           <td
@@ -2428,8 +2431,8 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                               cell?.highlighted ? 'bg-[#FEF9C3]' : ''
                             } ${
                               cell?.dailyShortfall && cell.dailyShortfall > 0
-                                ? 'text-[#C81E1E]'
-                                : 'text-slate-700'
+                                ? 'text-[#c81e1e]'
+                                : 'text-[#059669]'
                             }`}
                           >
                             {cell?.carryForwardDisplay}
@@ -2444,19 +2447,19 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
           </div>
 
           {/* Desktop Paired Matrix Matching Excel Screenshot */}
-          <div className="hidden md:block rounded-xl border border-slate-300 bg-white overflow-hidden">
-            <div className="overflow-x-auto max-h-[72vh] overflow-y-auto">
+          <div className="hidden md:block ea-card rounded-2xl overflow-hidden">
+            <div className="overflow-x-auto max-h-[72vh] overflow-y-auto ea-scroll">
               <table className="w-full border-collapse text-xs tabular-nums">
                 <thead className="sticky top-0 z-20">
-                  <tr className="bg-[#CFE2F3] text-[#0F2942]">
-                    <th className="sticky left-0 z-30 bg-[#CFE2F3] border-b border-r border-slate-400 px-3 py-2 text-left font-bold whitespace-nowrap min-w-[92px]">
+                  <tr className="bg-[#e6eef6] text-[#0f2942]">
+                    <th className="sticky left-0 z-30 bg-[#e6eef6] border-b border-r border-slate-300 px-3 py-2.5 text-left font-bold whitespace-nowrap min-w-[92px]">
                       Date
                     </th>
                     {visibleColumns.map((item) => {
                       const editable = canEditColumn(item);
                       return (
                         <React.Fragment key={item.column.columnId}>
-                          <th className="border-b border-r border-slate-400 px-2.5 py-2 text-center font-bold whitespace-nowrap min-w-[76px]">
+                          <th className="border-b border-r border-slate-300 px-2.5 py-2.5 text-center font-bold whitespace-nowrap min-w-[76px]">
                             <div className="inline-flex items-center justify-center gap-1">
                               <span>{item.column.displayName}</span>
                               {!editable && session && (
@@ -2474,7 +2477,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                               )}
                             </div>
                             {item.column.scheduleMode === 'half' && (
-                              <div className="text-[10px] font-medium text-amber-900">
+                              <div className="text-[10px] font-medium text-[#b45309]">
                                 Half ({config.halfDayTarget})
                               </div>
                             )}
@@ -2484,7 +2487,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                               </div>
                             )}
                           </th>
-                          <th className="border-b border-r border-slate-400 px-2 py-2 text-center font-bold leading-tight min-w-[82px]">
+                          <th className="border-b border-r border-slate-300 px-2 py-2.5 text-center font-bold leading-tight min-w-[82px]">
                             <div>Carry forward</div>
                             <div>{item.column.displayName}</div>
                           </th>
@@ -2492,7 +2495,7 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                       );
                     })}
                     {isAdmin && (
-                      <th className="border-b border-slate-400 bg-[#0F2942] text-white px-2.5 py-2 text-center font-bold leading-tight min-w-[82px]">
+                      <th className="border-b border-slate-300 bg-[#0f2942] text-white px-2.5 py-2.5 text-center font-bold leading-tight min-w-[82px]">
                         <div>Total</div>
                         <div className="text-[10px] font-medium text-slate-300">Done / Tgt</div>
                       </th>
@@ -2503,11 +2506,11 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                   {sheet.rows.map((row) => {
                     if (row.isHoliday) {
                       return (
-                        <tr key={row.dateKey} className="bg-[#FEF08A]">
+                        <tr key={row.dateKey} className="bg-[#fef3c7]/90">
                           <td
                             onClick={() => isAdmin && openHolidayEditorForDate(row.dateKey)}
                             title={isAdmin ? 'Click to edit or remove holiday' : undefined}
-                            className={`sticky left-0 z-10 bg-[#FEF08A] border-b border-r border-slate-400 px-3 py-1 font-semibold text-slate-900 whitespace-nowrap ${
+                            className={`sticky left-0 z-10 bg-[#fef3c7] border-b border-r border-amber-300 px-3 py-1.5 font-semibold text-amber-950 whitespace-nowrap ${
                               isAdmin ? 'cursor-pointer hover:underline' : ''
                             }`}
                           >
@@ -2515,11 +2518,11 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                           </td>
                           <td
                             colSpan={visibleColumns.length * 2 + (isAdmin ? 1 : 0)}
-                            className="border-b border-slate-400 px-3 py-1 text-left font-bold text-slate-900"
+                            className="border-b border-amber-300 px-3 py-1.5 text-left font-bold text-amber-950"
                           >
                             {row.holidayLabel}
                             {row.isCustomHoliday && (
-                              <span className="ml-2 text-[10px] font-medium text-amber-900">
+                              <span className="ml-2 text-[10px] font-medium text-[#b45309]">
                                 (Custom Holiday)
                               </span>
                             )}
@@ -2532,11 +2535,11 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                     return (
                       <tr
                         key={row.dateKey}
-                        className={isToday ? 'bg-blue-50/40' : 'bg-white hover:bg-slate-50/70'}
+                        className={isToday ? 'bg-[#eef3f8]/45' : 'bg-white hover:bg-[#f9fafc]'}
                       >
                         <td
-                          className={`sticky left-0 z-10 border-b border-r border-slate-300 px-3 py-1.5 font-semibold whitespace-nowrap ${
-                            isToday ? 'bg-blue-100 text-[#0F2942]' : 'bg-white text-slate-800'
+                          className={`sticky left-0 z-10 border-b border-r border-slate-200 px-3 py-1.5 font-semibold whitespace-nowrap ${
+                            isToday ? 'bg-[#eef3f8] text-[#0f2942]' : 'bg-white text-slate-800'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -2544,11 +2547,11 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
                               type="button"
                               onClick={() => isAdmin && openHolidayEditorForDate(row.dateKey)}
                               title={isAdmin ? 'Click to mark this date as a holiday' : undefined}
-                              className={isAdmin ? 'cursor-pointer hover:text-[#C81E1E] text-left' : 'cursor-default text-left'}
+                              className={isAdmin ? 'cursor-pointer hover:text-[#c81e1e] text-left' : 'cursor-default text-left'}
                             >
                               {row.dateLabel}
                               {isToday && (
-                                <span className="ml-1.5 text-[9px] font-bold uppercase text-[#C81E1E]">
+                                <span className="ml-1.5 text-[9px] font-bold uppercase text-[#c81e1e]">
                                   Today
                                 </span>
                               )}
@@ -2681,10 +2684,10 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
           onClick={() => !savingCell && setEditorTarget(null)}
         >
           <div
-            className="w-full max-w-md rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden rk-modal-in"
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white ea-shadow-float overflow-hidden rk-modal-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 bg-[#0F2942] text-white">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 bg-[#0f2942] text-white">
               <div>
                 <h3 className="text-sm font-bold">{editorTarget.displayName}</h3>
                 <p className="text-xs text-slate-200 tabular-nums">
@@ -2875,10 +2878,10 @@ export const CarryForwardView: React.FC<CarryForwardViewProps> = ({
           onClick={() => !savingFillDate && setFillDateKey(null)}
         >
           <div
-            className="w-full max-w-2xl rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden flex flex-col max-h-[88vh]"
+            className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white ea-shadow-float overflow-hidden flex flex-col max-h-[88vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5 bg-slate-50">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5 bg-[#f9fafc]">
               <div>
                 <h3 className="text-base font-bold text-[#0F2942]">
                   Fill Date — {formatReadableDate(fillDateKey)}

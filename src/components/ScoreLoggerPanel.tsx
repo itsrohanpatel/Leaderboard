@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Calculator,
   Check,
@@ -596,51 +597,68 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
   const ownMember = members.find((m) => m.id === ownMemberId);
 
   return (
-    <div
-      className={`bg-white border border-slate-200 p-4 sm:p-6 space-y-4 sm:space-y-5 ${
-        isModal ? 'rounded-t-2xl sm:rounded-xl pb-safe shadow-xl' : 'rounded-xl'
+    <motion.div
+      initial={isModal ? { opacity: 0, y: 14, scale: 0.98 } : false}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={
+        isModal
+          ? { type: 'spring', stiffness: 400, damping: 32 }
+          : { duration: 0.2 }
+      }
+      className={`ea-card p-4 sm:p-6 space-y-4 sm:space-y-5 ${
+        isModal ? 'rounded-t-2xl sm:rounded-2xl pb-safe ea-shadow-float' : 'rounded-2xl'
       }`}
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-lg font-semibold text-slate-900">
-            {isEditing ? 'Edit Score Entry' : 'Add Recruitment Score'}
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-            {isEditing
-              ? `Updating entry for ${editingEntry?.memberName}.`
-              : isAdmin
-                ? 'Signed in as Score Admin — you can manage point options, save defaults for everyone, and score any teammate.'
-                : (
-                  <>
-                    {currentUserEmail ? `Signed in as ${currentUserEmail}. ` : ''}
-                    Only <span className="font-mono text-slate-700">{ADMIN_EMAIL}</span> can edit
-                    defaults or other teammates&apos; scores.
-                    {onSwitchAccount && (
-                      <>
-                        {' '}
-                        <button
-                          type="button"
-                          onClick={onSwitchAccount}
-                          className="font-semibold text-[#0F2942] underline hover:text-[#C81E1E]"
-                        >
-                          Switch Account
-                        </button>
-                      </>
-                    )}
-                  </>
-                )}
-          </p>
+      <div className="flex items-start justify-between gap-4 pb-3 border-b border-[var(--color-ea-border)]">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[var(--color-ea-navy-soft)] border border-[var(--color-ea-navy)]/15 flex items-center justify-center shrink-0 mt-0.5">
+            {isEditing ? (
+              <Save className="w-4 h-4 text-[var(--color-ea-navy)]" />
+            ) : (
+              <Calculator className="w-4 h-4 text-[var(--color-ea-navy)]" />
+            )}
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold font-display text-[var(--color-ea-navy)] leading-tight">
+              {isEditing ? 'Edit Score Entry' : 'Add Recruitment Score'}
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+              {isEditing
+                ? `Updating entry for ${editingEntry?.memberName}.`
+                : isAdmin
+                  ? 'Signed in as Score Admin — you can manage point options, save defaults for everyone, and score any teammate.'
+                  : (
+                    <>
+                      {currentUserEmail ? `Signed in as ${currentUserEmail}. ` : ''}
+                      Only <span className="font-mono text-slate-700">{ADMIN_EMAIL}</span> can edit
+                      defaults or other teammates&apos; scores.
+                      {onSwitchAccount && (
+                        <>
+                          {' '}
+                          <button
+                            type="button"
+                            onClick={onSwitchAccount}
+                            className="font-semibold text-[var(--color-ea-navy)] underline hover:text-[var(--color-ea-crimson)]"
+                          >
+                            Switch Account
+                          </button>
+                        </>
+                      )}
+                    </>
+                  )}
+            </p>
+          </div>
         </div>
         {isModal && onClose && (
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.92 }}
             aria-label="Close score logger"
             onClick={onClose}
-            className="p-2 -mr-1 text-slate-400 hover:text-slate-700 rounded-lg shrink-0"
+            className="p-2 -mr-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
-          </button>
+          </motion.button>
         )}
       </div>
 
@@ -648,52 +666,76 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
         <div
           role="group"
           aria-label="Score entry mode"
-          className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg"
+          className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-[var(--color-ea-silver-soft)] border border-[var(--color-ea-border)] rounded-xl"
         >
           <button
             type="button"
             onClick={() => setLoggerMode('stages')}
-            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-md transition-colors ${
+            className={`relative inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors ${
               loggerMode === 'stages'
-                ? 'bg-white text-[#0F2942] shadow-xs'
+                ? 'text-[var(--color-ea-navy)]'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Layers className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">Candidate Stages</span>
+            {loggerMode === 'stages' && (
+              <motion.span
+                layoutId="ea-logger-mode-pill"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                className="absolute inset-0 bg-white rounded-lg shadow-xs border border-[var(--color-ea-border)]/70"
+              />
+            )}
+            <Layers className="relative z-10 w-3.5 h-3.5 shrink-0" />
+            <span className="relative z-10 truncate">Candidate Stages</span>
           </button>
           <button
             type="button"
             onClick={() => setLoggerMode('custom')}
-            className={`px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-md transition-colors truncate ${
+            className={`relative px-3.5 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors truncate ${
               loggerMode === 'custom'
-                ? 'bg-white text-[#0F2942] shadow-xs'
+                ? 'text-[var(--color-ea-navy)]'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Single Rule / Custom
+            {loggerMode === 'custom' && (
+              <motion.span
+                layoutId="ea-logger-mode-pill"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                className="absolute inset-0 bg-white rounded-lg shadow-xs border border-[var(--color-ea-border)]/70"
+              />
+            )}
+            <span className="relative z-10 truncate">Single Rule / Custom</span>
           </button>
         </div>
       )}
 
-      {errorMsg && (
-        <div
-          role="alert"
-          className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800"
-        >
-          {errorMsg}
-        </div>
-      )}
+      <AnimatePresence>
+        {errorMsg && (
+          <motion.div
+            role="alert"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16 }}
+            className="p-3 rounded-xl bg-[var(--color-ea-crimson-soft)] border border-red-200 text-xs font-medium text-red-800"
+          >
+            {errorMsg}
+          </motion.div>
+        )}
 
-      {successMsg && (
-        <div
-          role="status"
-          className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2"
-        >
-          <Check className="w-4 h-4 shrink-0" />
-          <span>{successMsg}</span>
-        </div>
-      )}
+        {successMsg && (
+          <motion.div
+            role="status"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16 }}
+            className="p-3 rounded-xl bg-[var(--color-ea-emerald-soft)] border border-emerald-200 text-xs font-medium text-emerald-800 flex items-center gap-2"
+          >
+            <Check className="w-4 h-4 shrink-0 text-[var(--color-ea-emerald)]" />
+            <span>{successMsg}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Teammate Selector */}
@@ -845,15 +887,16 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                           className="inline-flex items-center gap-1 shrink-0"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.9 }}
                             aria-label={`Decrease ${stage.name}`}
                             disabled={qty <= 0}
                             onClick={() => stepItemQty(stage.id, -1)}
-                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:text-slate-900 disabled:opacity-40"
+                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg border border-[var(--color-ea-border)] bg-white text-slate-600 hover:text-[var(--color-ea-navy)] hover:border-[var(--color-ea-border-strong)] disabled:opacity-40 transition-colors"
                           >
                             <Minus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-                          </button>
+                          </motion.button>
                           <input
                             type="number"
                             step="any"
@@ -863,16 +906,17 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                             value={quantities[stage.id] ?? ''}
                             placeholder="0"
                             onChange={(e) => setItemQty(stage.id, e.target.value)}
-                            className="w-11 h-8 sm:h-7 text-center text-sm sm:text-xs font-mono tabular-nums font-bold text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+                            className="w-11 h-8 sm:h-7 text-center text-sm sm:text-xs font-mono tabular-nums font-bold text-slate-900 bg-white border border-[var(--color-ea-border-strong)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ea-navy)]/30"
                           />
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.9 }}
                             aria-label={`Increase ${stage.name}`}
                             onClick={() => stepItemQty(stage.id, 1)}
-                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:text-slate-900"
+                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg border border-[var(--color-ea-border)] bg-white text-slate-600 hover:text-[var(--color-ea-navy)] hover:border-[var(--color-ea-border-strong)] transition-colors"
                           >
                             <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-                          </button>
+                          </motion.button>
                         </div>
                       </div>
                     );
@@ -901,14 +945,14 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                         onClick={() => {
                           if (qty === 0) setItemQty(item.id, '1');
                         }}
-                        className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                        className={`rounded-xl border px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                           active
                             ? item.points < 0
-                              ? 'border-[#C81E1E] bg-red-50/45'
-                              : 'border-emerald-600 bg-emerald-50/45'
+                              ? 'border-[var(--color-ea-crimson)] bg-[var(--color-ea-crimson-soft)]/70'
+                              : 'border-[var(--color-ea-emerald)] bg-[var(--color-ea-emerald-soft)]/70'
                             : item.points < 0
                               ? 'border-red-200/80 bg-red-50/15 hover:border-red-300'
-                              : 'border-slate-200 bg-white hover:border-slate-300'
+                              : 'border-[var(--color-ea-border)] bg-white hover:border-[var(--color-ea-border-strong)]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
@@ -920,7 +964,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                           </p>
                           <p
                             className={`text-[11px] font-mono tabular-nums font-semibold ${
-                              item.points < 0 ? 'text-[#C81E1E]' : 'text-emerald-700'
+                              item.points < 0 ? 'text-[var(--color-ea-crimson)]' : 'text-[var(--color-ea-emerald)]'
                             }`}
                           >
                             {item.points >= 0 ? `+${item.points}` : item.points} each
@@ -931,15 +975,16 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                           className="inline-flex items-center gap-1 shrink-0"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.9 }}
                             aria-label={`Decrease ${item.name}`}
                             disabled={qty <= 0}
                             onClick={() => stepItemQty(item.id, -1)}
-                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:text-slate-900 disabled:opacity-40"
+                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg border border-[var(--color-ea-border)] bg-white text-slate-600 hover:text-[var(--color-ea-navy)] hover:border-[var(--color-ea-border-strong)] disabled:opacity-40 transition-colors"
                           >
                             <Minus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-                          </button>
+                          </motion.button>
                           <input
                             type="number"
                             step="any"
@@ -949,16 +994,17 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                             value={quantities[item.id] ?? ''}
                             placeholder="0"
                             onChange={(e) => setItemQty(item.id, e.target.value)}
-                            className="w-11 h-8 sm:h-7 text-center text-sm sm:text-xs font-mono tabular-nums font-bold text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+                            className="w-11 h-8 sm:h-7 text-center text-sm sm:text-xs font-mono tabular-nums font-bold text-slate-900 bg-white border border-[var(--color-ea-border-strong)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ea-navy)]/30"
                           />
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.9 }}
                             aria-label={`Increase ${item.name}`}
                             onClick={() => stepItemQty(item.id, 1)}
-                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:text-slate-900"
+                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg border border-[var(--color-ea-border)] bg-white text-slate-600 hover:text-[var(--color-ea-navy)] hover:border-[var(--color-ea-border-strong)] transition-colors"
                           >
                             <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-                          </button>
+                          </motion.button>
                         </div>
                       </div>
                     );
@@ -984,14 +1030,14 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                         onClick={() => {
                           if (qty === 0) setItemQty(item.id, '1');
                         }}
-                        className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                        className={`rounded-xl border px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                           active
                             ? isNeg
-                              ? 'border-[#C81E1E] bg-red-50/45'
-                              : 'border-[#0F2942] bg-[#0F2942]/5'
+                              ? 'border-[var(--color-ea-crimson)] bg-[var(--color-ea-crimson-soft)]/70'
+                              : 'border-[var(--color-ea-navy)] bg-[var(--color-ea-navy-soft)]'
                             : isNeg
                               ? 'border-red-200/80 bg-red-50/15 hover:border-red-300'
-                              : 'border-slate-200 bg-white hover:border-slate-300'
+                              : 'border-[var(--color-ea-border)] bg-white hover:border-[var(--color-ea-border-strong)]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
@@ -1000,7 +1046,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                           </p>
                           <p
                             className={`text-[11px] font-mono tabular-nums font-semibold ${
-                              isNeg ? 'text-[#C81E1E]' : 'text-emerald-700'
+                              isNeg ? 'text-[var(--color-ea-crimson)]' : 'text-[var(--color-ea-emerald)]'
                             }`}
                           >
                             {item.points >= 0 ? `+${item.points}` : item.points} each
@@ -1011,15 +1057,16 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                           className="inline-flex items-center gap-1 shrink-0"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.9 }}
                             aria-label={`Decrease ${item.name}`}
                             disabled={qty <= 0}
                             onClick={() => stepItemQty(item.id, -1)}
-                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:text-slate-900 disabled:opacity-40"
+                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg border border-[var(--color-ea-border)] bg-white text-slate-600 hover:text-[var(--color-ea-navy)] hover:border-[var(--color-ea-border-strong)] disabled:opacity-40 transition-colors"
                           >
                             <Minus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-                          </button>
+                          </motion.button>
                           <input
                             type="number"
                             step="any"
@@ -1029,16 +1076,17 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                             value={quantities[item.id] ?? ''}
                             placeholder="0"
                             onChange={(e) => setItemQty(item.id, e.target.value)}
-                            className="w-11 h-8 sm:h-7 text-center text-sm sm:text-xs font-mono tabular-nums font-bold text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+                            className="w-11 h-8 sm:h-7 text-center text-sm sm:text-xs font-mono tabular-nums font-bold text-slate-900 bg-white border border-[var(--color-ea-border-strong)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ea-navy)]/30"
                           />
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.9 }}
                             aria-label={`Increase ${item.name}`}
                             onClick={() => stepItemQty(item.id, 1)}
-                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:text-slate-900"
+                            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg border border-[var(--color-ea-border)] bg-white text-slate-600 hover:text-[var(--color-ea-navy)] hover:border-[var(--color-ea-border-strong)] transition-colors"
                           >
                             <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-                          </button>
+                          </motion.button>
                         </div>
                       </div>
                     );
@@ -1061,31 +1109,72 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                 value={batchNote}
                 onChange={(e) => setBatchNote(e.target.value)}
                 placeholder="e.g. Today's sourcing & 4 Google reviews"
-                className="w-full px-3 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F2942]"
+                className="w-full px-3 py-2.5 text-sm bg-white border border-[var(--color-ea-border-strong)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-ea-navy)]/30"
               />
             </div>
 
-            <div className="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-3">
-              <span className="text-xs text-slate-600 flex items-center gap-1.5">
-                <Calculator className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span>
-                  {!stageBundle.hasSelection
-                    ? 'Enter counts above to auto-calculate'
-                    : `${stageBundle.lines.length} ${
-                        stageBundle.lines.length === 1 ? 'category' : 'categories'
-                      } · ${stageBundle.totalQuantity} total qty`}
+            {/* Clear Itemized XP Total Preview */}
+            <div className="ea-card-elevated rounded-xl p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs text-slate-600 flex items-center gap-1.5 font-medium">
+                  <Calculator className="w-3.5 h-3.5 text-[var(--color-ea-navy)] shrink-0" />
+                  <span>
+                    {!stageBundle.hasSelection
+                      ? 'Enter counts above to auto-calculate XP'
+                      : `${stageBundle.lines.length} ${
+                          stageBundle.lines.length === 1 ? 'category' : 'categories'
+                        } · ${stageBundle.totalQuantity} total qty`}
+                  </span>
                 </span>
-              </span>
-              <span
-                className={`text-base font-bold font-mono tabular-nums shrink-0 ${
-                  stageBundle.totalPoints < 0 ? 'text-[#C81E1E]' : 'text-emerald-700'
-                }`}
-              >
-                {stageBundle.totalPoints >= 0
-                  ? `+${stageBundle.totalPoints}`
-                  : stageBundle.totalPoints}{' '}
-                pts
-              </span>
+                <span
+                  className={`inline-flex items-center px-2.5 py-1 rounded-lg border text-sm sm:text-base font-bold font-mono tabular-nums shrink-0 ${
+                    stageBundle.totalPoints < 0
+                      ? 'bg-[var(--color-ea-crimson-soft)] border-red-200 text-[var(--color-ea-crimson)]'
+                      : stageBundle.hasSelection
+                        ? 'bg-[var(--color-ea-emerald-soft)] border-emerald-200 text-[var(--color-ea-emerald)]'
+                        : 'bg-white border-[var(--color-ea-border)] text-slate-500'
+                  }`}
+                >
+                  {stageBundle.totalPoints >= 0
+                    ? `+${stageBundle.totalPoints}`
+                    : stageBundle.totalPoints}{' '}
+                  pts
+                </span>
+              </div>
+
+              <AnimatePresence>
+                {stageBundle.hasSelection && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="pt-2 border-t border-[var(--color-ea-border)] flex flex-wrap gap-1.5">
+                      {stageBundle.lines.map((line) => {
+                        const lineTotal = Math.round(line.unitPoints * line.quantity * 100) / 100;
+                        return (
+                          <span
+                            key={line.id}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-mono tabular-nums ${
+                              lineTotal < 0
+                                ? 'bg-[var(--color-ea-crimson-soft)] border-red-200/80 text-[var(--color-ea-crimson)]'
+                                : 'bg-white border-[var(--color-ea-border)] text-slate-700'
+                            }`}
+                          >
+                            <span className="font-sans font-medium truncate max-w-36">{line.name}</span>
+                            <span className="text-slate-400">×{line.quantity}</span>
+                            <span className="font-bold">
+                              {lineTotal >= 0 ? `+${lineTotal}` : lineTotal}
+                            </span>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         ) : (
@@ -1372,15 +1461,16 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
           </>
         )}
 
-        <div className="pt-2 flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-2.5">
+        <div className="pt-2 flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-2.5 border-t border-[var(--color-ea-border)]">
           {isModal && onClose && (
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.96 }}
               onClick={onClose}
-              className="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+              className="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-[var(--color-ea-border-strong)] rounded-xl hover:bg-[var(--color-ea-surface)] transition-colors"
             >
               Cancel
-            </button>
+            </motion.button>
           )}
           {!isEditing &&
             loggerMode === 'custom' &&
@@ -1390,25 +1480,27 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                 onAddMetric &&
                 customMetricName.trim().length > 0 &&
                 customMetricName.trim().toLowerCase() !== 'custom points')) && (
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.96 }}
                 disabled={savingRuleOnly || submitting}
                 onClick={handleSaveRuleOnly}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0F2942] bg-slate-100 border border-slate-300 rounded-lg hover:bg-slate-200 disabled:opacity-60 transition-colors whitespace-nowrap"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[var(--color-ea-navy)] bg-[var(--color-ea-navy-soft)] border border-[var(--color-ea-navy)]/20 rounded-xl hover:bg-slate-200/70 disabled:opacity-60 transition-colors whitespace-nowrap"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{savingRuleOnly ? 'Saving Rule...' : 'Save Default Only'}</span>
-              </button>
+              </motion.button>
             )}
-          <button
+          <motion.button
             type="submit"
+            whileTap={{ scale: 0.96 }}
             disabled={
               submitting ||
               savingRuleOnly ||
               (!isEditing && !isAdmin && !ownMember) ||
               (!isEditing && loggerMode === 'stages' && !stageBundle.hasSelection)
             }
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#C81E1E] rounded-lg hover:bg-[#A61717] disabled:opacity-60 transition-colors whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[var(--color-ea-crimson)] rounded-xl hover:bg-[#a61717] disabled:opacity-60 shadow-xs transition-colors whitespace-nowrap"
           >
             {isEditing ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             <span>
@@ -1426,9 +1518,9 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                       } pts`
                     : 'Record Score'}
             </span>
-          </button>
+          </motion.button>
         </div>
       </form>
-    </div>
+    </motion.div>
   );
 };
