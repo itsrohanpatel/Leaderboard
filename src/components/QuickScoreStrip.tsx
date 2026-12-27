@@ -37,6 +37,8 @@ import {
 } from '../utils/engagement';
 import { AnimatedNumber } from './AnimatedNumber';
 import { BadgeMedallion } from './BadgeIcons';
+import { playScoreFeedback } from '../utils/feedback';
+import { EA_DURATION, EA_EASE, EA_SPRING } from '../utils/motion';
 
 interface QuickScoreStripProps {
   boardId: string;
@@ -179,6 +181,14 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
   const [floatingXp, setFloatingXp] = useState<{ id: number; label: string; isNeg: boolean } | null>(null);
   const [expanded, setExpanded] = useState(false);
   const stripRef = useRef<HTMLDivElement | null>(null);
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
 
   // Restore saved draft when board or signed-in account changes
   useEffect(() => {
@@ -357,7 +367,9 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
 
   const getQtyNum = (id: string): number => {
     const n = Number(quantities[id] ?? '0');
-    return Number.isFinite(n) && n > 0 ? n : 0;
+    return Number.isFinite(n) && n > 0
+      ? Math.round(Math.min(VALIDATION_LIMITS.MAX_MULTIPLIER, n) * 100) / 100
+      : 0;
   };
 
   const setItemQty = (id: string, raw: string) => {
@@ -367,6 +379,9 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
   const stepItemQty = (id: string, delta: number) => {
     const current = getQtyNum(id);
     const next = Math.max(0, Math.min(100, Math.round((current + delta) * 100) / 100));
+    if (next !== current) {
+      playScoreFeedback({ enabled: soundEnabled, kind: 'step' });
+    }
     setQuantities((prev) => ({ ...prev, [id]: next === 0 ? '' : String(next) }));
   };
 
@@ -419,10 +434,11 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
       setDraftRestored(false);
       clearQuickScoreDraft(boardId, currentAccountId);
       setExpanded(false);
-      setTimeout(() => setFlashMsg(null), 3000);
-      setTimeout(() => {
+      const flashTimer = window.setTimeout(() => setFlashMsg(null), 3000);
+      const xpTimer = window.setTimeout(() => {
         setFloatingXp((prev) => (prev && prev.id === xpId ? null : prev));
       }, 1500);
+      timersRef.current.push(flashTimer, xpTimer);
     } finally {
       setSubmitting(false);
     }
@@ -452,7 +468,7 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
         <motion.button
           type="button"
           whileTap={{ scale: 0.97 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 32 }}
+          transition={EA_SPRING.snap}
           onClick={() => onRequireLogin('Enter your name and email to log your points.')}
           className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[var(--color-ea-crimson)] rounded-full hover:bg-[#A61717] shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
         >
@@ -526,9 +542,12 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
       <motion.div
         key={item.id}
         whileTap={{ scale: 0.97 }}
-        transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+        transition={EA_SPRING.pop}
         onClick={() => {
-          if (qty === 0) setItemQty(item.id, '1');
+          if (qty === 0) {
+            playScoreFeedback({ enabled: soundEnabled, kind: 'step' });
+            setItemQty(item.id, '1');
+          }
         }}
         className={`${layoutClass} rounded-xl border px-3 py-2.5 transition-colors flex items-center justify-between gap-2 cursor-pointer ${borderClass}`}
       >
@@ -570,7 +589,7 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
             value={quantities[item.id] ?? ''}
             placeholder="0"
             onChange={(e) => setItemQty(item.id, e.target.value)}
-            className="w-9 h-7 text-center text-xs font-mono tabular-nums font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ea-navy)]"
+            className="w-11 h-7 text-center text-xs font-mono tabular-nums font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ea-navy)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
           <motion.button
             type="button"
@@ -591,17 +610,22 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
       ref={stripRef}
       className="relative ea-card rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3 scroll-mt-20"
     >
-      {/* Floating +XP Burst Pill */}
+      {/* Floating +XP Burst Pill (viewport-safe anchor) */}
       <AnimatePresence>
         {floatingXp && (
           <motion.div
             key={floatingXp.id}
-            initial={{ opacity: 0, y: 12, scale: 0.9 }}
-            animate={{ opacity: 1, y: -18, scale: 1 }}
-            exit={{ opacity: 0, y: -38, scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+            initial={{ opacity: 0, y: 10, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{
+              opacity: 0,
+              y: -18,
+              scale: 0.94,
+              transition: { duration: EA_DURATION.micro, ease: EA_EASE },
+            }}
+            transition={EA_SPRING.pop}
             aria-hidden="true"
-            className={`pointer-events-none absolute right-5 -top-1 z-30 inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold shadow-md border ${
+            className={`pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-6 z-50 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold shadow-lg border ${
               floatingXp.isNeg
                 ? 'bg-[var(--color-ea-crimson)] text-white border-red-400'
                 : 'bg-[var(--color-ea-emerald)] text-white border-emerald-400'
@@ -732,7 +756,7 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}
-            transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+            transition={EA_SPRING.snap}
             onClick={() => onOpenCustomScore(effectiveMember?.id)}
             className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-[var(--color-ea-border-strong)] rounded-full hover:bg-[var(--color-ea-surface)] whitespace-nowrap shrink-0 cursor-pointer"
           >
@@ -743,7 +767,7 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}
-            transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+            transition={EA_SPRING.snap}
             aria-expanded={expanded}
             onClick={() => setExpanded((prev) => !prev)}
             className={`inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold text-white rounded-full shadow-xs whitespace-nowrap shrink-0 cursor-pointer ${
@@ -940,14 +964,14 @@ export const QuickScoreStrip: React.FC<QuickScoreStripProps> = ({
               maxLength={VALIDATION_LIMITS.MAX_NOTE_LEN}
               value={candidateNote}
               onChange={(e) => setCandidateNote(e.target.value)}
-              placeholder="Optional note (e.g. client / candidate)"
+              placeholder="Optional note (client/role)"
               aria-label="Optional note"
               className="sm:w-56 px-3.5 py-2 text-xs bg-white border border-[var(--color-ea-border-strong)] rounded-full text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[var(--color-ea-navy)]"
             />
             <motion.button
               type="submit"
               whileTap={submitting || !bundle.hasSelection ? undefined : { scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+              transition={EA_SPRING.snap}
               disabled={submitting || !bundle.hasSelection}
               className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[var(--color-ea-crimson)] rounded-full hover:bg-[#A61717] disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer ${
                 bundle.hasSelection && !submitting ? 'shadow-sm' : ''

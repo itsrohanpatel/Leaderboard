@@ -31,6 +31,7 @@ import {
   type NavBadgeKey,
   type NavIconKey,
 } from '../utils/navConfig';
+import { EA_DURATION, EA_EASE, EA_SPRING } from '../utils/motion';
 
 export interface AppShellUser {
   name: string;
@@ -101,6 +102,15 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
   const roleMenuRef = useRef<HTMLDivElement>(null);
+  const regenTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (regenTimerRef.current !== null) {
+        window.clearTimeout(regenTimerRef.current);
+      }
+    };
+  }, []);
 
   const navGroups = useMemo(() => getNavGroups(isAdmin), [isAdmin]);
   const mobileNav = useMemo(() => getMobileNavItems(isAdmin), [isAdmin]);
@@ -163,7 +173,13 @@ export const AppShell: React.FC<AppShellProps> = ({
     if (!onRegenerateDemoData) return;
     setIsRegenerating(true);
     onRegenerateDemoData();
-    window.setTimeout(() => setIsRegenerating(false), 550);
+    if (regenTimerRef.current !== null) {
+      window.clearTimeout(regenTimerRef.current);
+    }
+    regenTimerRef.current = window.setTimeout(() => {
+      regenTimerRef.current = null;
+      setIsRegenerating(false);
+    }, 550);
   };
 
   const getBadgeCount = (key?: NavBadgeKey): number => {
@@ -177,9 +193,9 @@ export const AppShell: React.FC<AppShellProps> = ({
       <motion.aside
         initial={false}
         animate={{ width: sidebarCollapsed ? 76 : 256 }}
-        transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+        transition={{ duration: 0.18, ease: EA_EASE }}
         aria-label="Primary sidebar"
-        className="hidden md:flex flex-col shrink-0 sticky top-0 h-screen bg-white border-r border-slate-200 z-30 select-none"
+        className="hidden md:flex flex-col shrink-0 sticky top-0 h-screen bg-white border-r border-slate-200 z-30 select-none overflow-hidden"
       >
         {/* Brand Header */}
         <div
@@ -197,14 +213,19 @@ export const AppShell: React.FC<AppShellProps> = ({
               <Trophy className="w-4 h-4 text-amber-400" />
             </span>
             {!sidebarCollapsed && (
-              <div className="min-w-0">
+              <motion.div
+                initial={{ opacity: 0, x: -4 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: EA_DURATION.tab, ease: EA_EASE }}
+                className="min-w-0"
+              >
                 <div className="font-display text-[15px] font-bold tracking-tight text-[#0f2942] truncate leading-tight">
                   {brandTitle}
                 </div>
                 <div className="text-[11px] font-medium text-slate-500 truncate leading-tight mt-0.5">
                   {brandSubtitle}
                 </div>
-              </div>
+              </motion.div>
             )}
           </button>
 
@@ -226,9 +247,14 @@ export const AppShell: React.FC<AppShellProps> = ({
           {navGroups.map((group) => (
             <div key={group.id} className="space-y-1">
               {!sidebarCollapsed ? (
-                <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+                  className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400"
+                >
                   {group.label}
-                </div>
+                </motion.div>
               ) : (
                 <div className="mx-auto w-6 h-px bg-slate-200 mb-2" />
               )}
@@ -256,7 +282,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     {active && (
                       <motion.span
                         layoutId="sidebar-active-pill"
-                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                        transition={EA_SPRING.snap}
                         className="absolute inset-0 rounded-xl bg-[#0f2942] shadow-sm"
                       />
                     )}
@@ -268,9 +294,14 @@ export const AppShell: React.FC<AppShellProps> = ({
                     />
 
                     {!sidebarCollapsed && (
-                      <span className="relative z-10 truncate flex-1 text-left">
+                      <motion.span
+                        initial={{ opacity: 0, x: -4 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: EA_DURATION.tab, ease: EA_EASE }}
+                        className="relative z-10 truncate flex-1 text-left"
+                      >
                         {item.label}
-                      </span>
+                      </motion.span>
                     )}
 
                     {badgeCount > 0 && (
@@ -320,7 +351,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                 {user ? user.initials : <User className="w-4 h-4" />}
               </span>
               {!sidebarCollapsed && (
-                <div className="min-w-0 flex-1">
+                <motion.div
+                  initial={{ opacity: 0, x: -4 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: EA_DURATION.tab, ease: EA_EASE }}
+                  className="min-w-0 flex-1"
+                >
                   <div className="text-xs font-bold text-slate-900 truncate">
                     {user ? user.name : 'Sign In'}
                   </div>
@@ -330,7 +366,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                       {user ? user.subtitle ?? (user.isAdmin ? 'Admin' : 'Member') : 'Connect account'}
                     </span>
                   </div>
-                </div>
+                </motion.div>
               )}
             </button>
           )}
@@ -396,7 +432,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                           initial={{ opacity: 0, y: 6, scale: 0.98 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                          transition={{ duration: 0.14 }}
+                          transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
                           role="menu"
                           className="absolute right-0 mt-2 w-60 rounded-xl bg-white border border-slate-200 ea-shadow-float p-1.5 z-40"
                         >
@@ -521,7 +557,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 {active && (
                   <motion.span
                     layoutId="mobile-active-dot"
-                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    transition={EA_SPRING.snap}
                     className="absolute top-1.5 w-6 h-0.5 rounded-full bg-[#0f2942]"
                   />
                 )}
@@ -573,15 +609,15 @@ export const AppShell: React.FC<AppShellProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
+              transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
               onClick={() => setMoreOpen(false)}
               className="md:hidden fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-[2px]"
             />
             <motion.div
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+              exit={{ y: '100%', transition: { duration: EA_DURATION.micro, ease: EA_EASE } }}
+              transition={EA_SPRING.drawer}
               role="dialog"
               aria-modal="true"
               aria-label="More navigation"

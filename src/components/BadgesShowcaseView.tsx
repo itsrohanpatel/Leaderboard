@@ -16,6 +16,7 @@ import {
 import { computeMonthlyHallOfFame } from '../utils/trophies';
 import { BadgeMedallion } from './BadgeIcons';
 import { HallOfFamePanel } from './TrophyShowcasePanels';
+import { EA_DURATION, EA_EASE, EA_SPRING } from '../utils/motion';
 
 interface BadgesShowcaseViewProps {
   members: BoardMember[];
@@ -205,7 +206,7 @@ export const BadgesShowcaseView: React.FC<BadgesShowcaseViewProps> = ({
                 {active && (
                   <motion.span
                     layoutId="ea-trophy-room-tab"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    transition={EA_SPRING.snap}
                     className="absolute inset-0 bg-white rounded-lg shadow-xs"
                   />
                 )}
@@ -265,7 +266,7 @@ export const BadgesShowcaseView: React.FC<BadgesShowcaseViewProps> = ({
                     {active && (
                       <motion.span
                         layoutId="ea-badge-category-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        transition={EA_SPRING.snap}
                         className="absolute inset-0 bg-white rounded-lg shadow-xs border border-[var(--color-ea-border)]/70"
                       />
                     )}
@@ -348,9 +349,9 @@ export const BadgesShowcaseView: React.FC<BadgesShowcaseViewProps> = ({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      duration: 0.25,
-                      delay: Math.min(idx * 0.03, 0.2),
-                      ease: [0.16, 1, 0.3, 1],
+                      duration: EA_DURATION.standard,
+                      delay: Math.min(idx * EA_DURATION.staggerStep, 0.2),
+                      ease: EA_EASE,
                     }}
                     whileTap={{ scale: 0.985 }}
                     onClick={() => setSelectedBadgeId(catalog.id)}
@@ -437,7 +438,7 @@ export const BadgesShowcaseView: React.FC<BadgesShowcaseViewProps> = ({
                               <motion.div
                                 initial={{ scaleX: 0 }}
                                 animate={{ scaleX: progressRatio }}
-                                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                                transition={{ duration: 0.35, ease: EA_EASE }}
                                 className={`h-full w-full origin-left rounded-full ${
                                   isHeldByCurrentUser
                                     ? 'bg-[var(--color-ea-emerald)]'
@@ -470,7 +471,7 @@ export const BadgesShowcaseView: React.FC<BadgesShowcaseViewProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
             className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45 backdrop-blur-[2px]"
             onClick={() => setSelectedBadgeId(null)}
           >
@@ -478,10 +479,15 @@ export const BadgesShowcaseView: React.FC<BadgesShowcaseViewProps> = ({
               key={inspectedItem.catalog.id}
               initial={{ opacity: 0, y: 18, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 14, scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+              exit={{
+                opacity: 0,
+                y: 12,
+                scale: 0.97,
+                transition: { duration: EA_DURATION.micro, ease: EA_EASE },
+              }}
+              transition={EA_SPRING.drawer}
               onClick={(e) => e.stopPropagation()}
-              className="ea-card ea-shadow-float ea-scroll w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 pb-safe space-y-5"
+              className="ea-card ea-shadow-float ea-scroll w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] space-y-5"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4 min-w-0">
@@ -681,7 +687,7 @@ export const BadgesShowcaseView: React.FC<BadgesShowcaseViewProps> = ({
                               <motion.div
                                 initial={{ scaleX: 0 }}
                                 animate={{ scaleX: barRatio }}
-                                transition={{ duration: 0.4, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                                transition={{ duration: 0.35, delay: idx * EA_DURATION.staggerStep, ease: EA_EASE }}
                                 className={`h-full w-full origin-left rounded-full ${
                                   isLeader
                                     ? 'bg-[var(--color-ea-emerald)]'

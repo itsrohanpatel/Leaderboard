@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Check, Layers, Minus, Pencil, Plus, RotateCcw, Shield, Trash2 } from 'lucide-react';
+import { EA_DURATION, EA_EASE } from '../utils/motion';
 import {
   ALL_STARTER_METRICS,
   BoardMetric,
@@ -71,6 +73,19 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
   const isSignedIn = Boolean(currentAccountId);
   const canManageRules = isSignedIn && isAdmin;
   const formRef = useRef<HTMLFormElement>(null);
+  const presetsTimerRef = useRef<number | null>(null);
+  const notesTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (presetsTimerRef.current !== null) {
+        window.clearTimeout(presetsTimerRef.current);
+      }
+      if (notesTimerRef.current !== null) {
+        window.clearTimeout(notesTimerRef.current);
+      }
+    };
+  }, []);
 
   const [boardName, setBoardName] = useState(board?.name || '');
   const [boardDesc, setBoardDesc] = useState(board?.description || '');
@@ -138,7 +153,13 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
     try {
       await onApplyRecruitmentPresets();
       setPresetsApplied(true);
-      setTimeout(() => setPresetsApplied(false), 2500);
+      if (presetsTimerRef.current !== null) {
+        window.clearTimeout(presetsTimerRef.current);
+      }
+      presetsTimerRef.current = window.setTimeout(() => {
+        presetsTimerRef.current = null;
+        setPresetsApplied(false);
+      }, 2500);
     } finally {
       setApplyingPresets(false);
     }
@@ -175,7 +196,13 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
       });
       setDailyTarget(String(parsedTarget));
       setNotesSaved(true);
-      setTimeout(() => setNotesSaved(false), 2000);
+      if (notesTimerRef.current !== null) {
+        window.clearTimeout(notesTimerRef.current);
+      }
+      notesTimerRef.current = window.setTimeout(() => {
+        notesTimerRef.current = null;
+        setNotesSaved(false);
+      }, 2000);
     } finally {
       setSavingNotes(false);
     }
@@ -312,18 +339,25 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
           </div>
         )}
 
-        {presetsApplied && (
-          <div
-            role="status"
-            className="px-4 py-3 rounded-2xl bg-[#ecfdf5] border border-emerald-200 text-xs font-medium text-emerald-900 flex items-center gap-2"
-          >
-            <Check className="w-4 h-4 text-[#059669] shrink-0" />
-            <span>
-              Starter rules synced (Stages 5/10/15/30, Naukri 30, Shine 50, LinkedIn 70, Google
-              Review 5).
-            </span>
-          </div>
-        )}
+        <AnimatePresence>
+          {presetsApplied && (
+            <motion.div
+              key="presets-applied-banner"
+              role="status"
+              initial={{ opacity: 0, y: -4, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -4, scale: 0.99 }}
+              transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+              className="px-4 py-3 rounded-2xl bg-[#ecfdf5] border border-emerald-200 text-xs font-medium text-emerald-900 flex items-center gap-2"
+            >
+              <Check className="w-4 h-4 text-[#059669] shrink-0" />
+              <span>
+                Starter rules synced (Stages 5/10/15/30, Naukri 30, Shine 50, LinkedIn 70, Google
+                Review 5).
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="ea-card rounded-2xl overflow-hidden">
           <div className="px-4 sm:px-5 py-4 border-b border-slate-200 bg-[#f9fafc] flex flex-wrap items-center justify-between gap-3">
@@ -350,14 +384,21 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
             )}
           </div>
 
-            {deleteMetricError && (
-              <div
-                role="alert"
-                className="mx-4 sm:mx-5 mt-3 p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
-              >
-                {deleteMetricError}
-              </div>
-            )}
+            <AnimatePresence>
+              {deleteMetricError && (
+                <motion.div
+                  key="delete-metric-error"
+                  role="alert"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+                  className="mx-4 sm:mx-5 mt-3 p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
+                >
+                  {deleteMetricError}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
           {metrics.length === 0 ? (
             <div className="p-10 text-center">
@@ -414,7 +455,7 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
                       {canManageRules && (
                         <div className="flex items-center gap-1.5">
                           {isConfirmingDelete ? (
-                            <div className="inline-flex items-center gap-1.5">
+                            <div className="inline-flex items-center gap-1.5 rk-collapse-in">
                               <button
                                 type="button"
                                 disabled={isDeletingThis}
@@ -511,11 +552,20 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
               </div>
             )}
 
-            {metricError && (
-              <div className="p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800">
-                {metricError}
-              </div>
-            )}
+            <AnimatePresence>
+              {metricError && (
+                <motion.div
+                  key="metric-form-error"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+                  className="p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
+                >
+                  {metricError}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div className="sm:col-span-5">
@@ -788,12 +838,21 @@ export const ScoreRulesView: React.FC<ScoreRulesViewProps> = ({
           {canManageRules && (
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs text-[#059669] font-medium flex items-center gap-1">
-                {notesSaved && (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Saved</span>
-                  </>
-                )}
+                <AnimatePresence>
+                  {notesSaved && (
+                    <motion.span
+                      key="notes-saved"
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+                      className="inline-flex items-center gap-1"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Saved</span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </span>
               <button
                 type="submit"

@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { EA_DURATION, EA_EASE } from '../utils/motion';
 import {
   Copy,
   Check,
@@ -97,9 +99,18 @@ export const TeamMembersView: React.FC<TeamMembersViewProps> = ({
   const [boardErrorMsg, setBoardErrorMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
   const [resolvingResetId, setResolvingResetId] = useState<string | null>(null);
   const [resetErrorMsg, setResetErrorMsg] = useState<string | null>(null);
   const [resetNoticeMsg, setResetNoticeMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const pendingResets = passwordResetRequests.filter((r) => r.status === 'pending');
   const recentResolvedResets = passwordResetRequests
@@ -151,7 +162,13 @@ export const TeamMembersView: React.FC<TeamMembersViewProps> = ({
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopied(false);
+      }, 2000);
     } catch {
       // Clipboard fallback ignored
     }
@@ -407,14 +424,21 @@ export const TeamMembersView: React.FC<TeamMembersViewProps> = ({
           </div>
         </div>
 
-        {errorMsg && !adding && (
-          <div
-            role="alert"
-            className="mx-5 mt-4 p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
-          >
-            {errorMsg}
-          </div>
-        )}
+        <AnimatePresence>
+          {errorMsg && !adding && (
+            <motion.div
+              key="team-error-banner"
+              role="alert"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+              className="mx-5 mt-4 p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
+            >
+              {errorMsg}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {members.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-500">
@@ -504,7 +528,7 @@ export const TeamMembersView: React.FC<TeamMembersViewProps> = ({
 
                     {canDelete && (
                       isConfirming ? (
-                        <div className="flex flex-col items-end gap-1">
+                        <div className="flex flex-col items-end gap-1 rk-collapse-in">
                           {(isRowPrimaryAdmin || isDelegatedAdmin) && (
                             <span className="text-[11px] font-medium text-amber-800">
                               {isRowPrimaryAdmin
@@ -648,7 +672,7 @@ export const TeamMembersView: React.FC<TeamMembersViewProps> = ({
 
                       {canRemove && (
                         isConfirming ? (
-                          <div className="flex flex-col items-end gap-1">
+                          <div className="flex flex-col items-end gap-1 rk-collapse-in">
                             <span className="text-[11px] font-medium text-amber-800">
                               Deletes account from directory{isProfileAdmin ? ' & revokes Admin' : ''}.
                             </span>
@@ -704,14 +728,21 @@ export const TeamMembersView: React.FC<TeamMembersViewProps> = ({
             </p>
           </div>
 
-          {boardErrorMsg && (
-            <div
-              role="alert"
-              className="mx-4 sm:mx-5 mt-4 p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
-            >
-              {boardErrorMsg}
-            </div>
-          )}
+          <AnimatePresence>
+            {boardErrorMsg && (
+              <motion.div
+                key="board-error-banner"
+                role="alert"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+                className="mx-4 sm:mx-5 mt-4 p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
+              >
+                {boardErrorMsg}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {boards.length === 0 ? (
             <div className="p-8 text-center text-sm text-slate-500">
@@ -762,7 +793,7 @@ export const TeamMembersView: React.FC<TeamMembersViewProps> = ({
 
                       {isPrimaryAdmin &&
                         (isConfirmingBoard ? (
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 rk-collapse-in">
                             <button
                               type="button"
                               disabled={isDeletingBoard}
@@ -821,23 +852,37 @@ export const TeamMembersView: React.FC<TeamMembersViewProps> = ({
             </div>
 
             <div className="p-4 sm:p-5 space-y-3">
-              {resetErrorMsg && (
-                <div
-                  role="alert"
-                  className="p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
-                >
-                  {resetErrorMsg}
-                </div>
-              )}
+              <AnimatePresence>
+                {resetErrorMsg && (
+                  <motion.div
+                    key="reset-error-banner"
+                    role="alert"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+                    className="p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
+                  >
+                    {resetErrorMsg}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-              {resetNoticeMsg && (
-                <div
-                  role="status"
-                  className="p-2.5 rounded-xl bg-[#ecfdf5] border border-emerald-200 text-xs text-emerald-900"
-                >
-                  {resetNoticeMsg}
-                </div>
-              )}
+              <AnimatePresence>
+                {resetNoticeMsg && (
+                  <motion.div
+                    key="reset-notice-banner"
+                    role="status"
+                    initial={{ opacity: 0, y: -4, scale: 0.99 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.99 }}
+                    transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+                    className="p-2.5 rounded-xl bg-[#ecfdf5] border border-emerald-200 text-xs text-emerald-900"
+                  >
+                    {resetNoticeMsg}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {pendingResets.length === 0 ? (
                 <p className="text-xs text-slate-500">
@@ -928,20 +973,36 @@ export const TeamMembersView: React.FC<TeamMembersViewProps> = ({
               <h3 className="text-base font-bold text-[#0f2942]">Add Teammate (Admin)</h3>
             </div>
 
-            {errorMsg && (
-              <div className="p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800">
-                {errorMsg}
-              </div>
-            )}
+            <AnimatePresence>
+              {errorMsg && (
+                <motion.div
+                  key="add-member-error"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+                  className="p-2.5 rounded-xl bg-[#fef2f2] border border-red-200 text-xs text-red-800"
+                >
+                  {errorMsg}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-            {addNoticeMsg && (
-              <div
-                role="status"
-                className="p-2.5 rounded-xl bg-[#ecfdf5] border border-emerald-200 text-xs text-emerald-900"
-              >
-                {addNoticeMsg}
-              </div>
-            )}
+            <AnimatePresence>
+              {addNoticeMsg && (
+                <motion.div
+                  key="add-member-notice"
+                  role="status"
+                  initial={{ opacity: 0, y: -4, scale: 0.99 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.99 }}
+                  transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+                  className="p-2.5 rounded-xl bg-[#ecfdf5] border border-emerald-200 text-xs text-emerald-900"
+                >
+                  {addNoticeMsg}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div>
               <label htmlFor="team-member-email" className="block text-xs font-medium text-slate-700 mb-1">

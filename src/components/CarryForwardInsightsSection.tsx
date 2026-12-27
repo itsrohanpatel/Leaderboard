@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -37,6 +37,7 @@ import {
   toLocalDateKey,
 } from '../utils/carryForward';
 import { formatShortMonthLabel } from '../utils/dateUtils';
+import { AnimatedNumber } from './AnimatedNumber';
 
 interface CarryForwardInsightsSectionProps {
   selectedMonth: string; // YYYY-MM
@@ -152,6 +153,18 @@ export const CarryForwardInsightsSection: React.FC<CarryForwardInsightsSectionPr
 }) => {
   const todayDateKey = useMemo(() => toLocalDateKey(new Date()), []);
   const config = useMemo(() => resolveConfig(settings), [settings]);
+  const [prefersReduced, setPrefersReduced] = useState<boolean>(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
+    setPrefersReduced(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   const [year, monthNum] = useMemo(() => {
     const [yStr, mStr] = selectedMonth.split('-');
@@ -402,11 +415,17 @@ export const CarryForwardInsightsSection: React.FC<CarryForwardInsightsSectionPr
             <span>Today&apos;s Live CV Pulse</span>
           </p>
           <p className="mt-1.5 text-lg sm:text-xl font-bold font-mono tabular-nums text-[#0f2942] truncate">
-            {!cfLoaded
-              ? '—'
-              : liveToday.isHoliday
-              ? 'Holiday'
-              : `${liveToday.teamActual} / ${liveToday.teamTarget}`}
+            {!cfLoaded ? (
+              '—'
+            ) : liveToday.isHoliday ? (
+              'Holiday'
+            ) : (
+              <>
+                <AnimatedNumber value={liveToday.teamActual} pulseOnChange />
+                <span> / </span>
+                <AnimatedNumber value={liveToday.teamTarget} />
+              </>
+            )}
           </p>
           <p className="text-[11px] font-mono tabular-nums text-slate-500 mt-0.5 truncate">
             {!cfLoaded
@@ -420,7 +439,15 @@ export const CarryForwardInsightsSection: React.FC<CarryForwardInsightsSectionPr
         <div className="p-4 sm:px-5 sm:py-4 border-b lg:border-b-0 lg:border-r border-slate-200/80 min-w-0">
           <p className="text-[11px] font-medium text-slate-500 truncate">Month CVs Delivered</p>
           <p className="mt-1.5 text-lg sm:text-xl font-bold font-mono tabular-nums text-[#059669] truncate">
-            {!cfLoaded ? '—' : `${monthTotals.totalDone} / ${monthTotals.totalTarget}`}
+            {!cfLoaded ? (
+              '—'
+            ) : (
+              <>
+                <AnimatedNumber value={monthTotals.totalDone} pulseOnChange />
+                <span> / </span>
+                <AnimatedNumber value={monthTotals.totalTarget} />
+              </>
+            )}
           </p>
           <p className="text-[11px] font-mono tabular-nums text-slate-500 mt-0.5 truncate">
             {!cfLoaded
@@ -436,7 +463,7 @@ export const CarryForwardInsightsSection: React.FC<CarryForwardInsightsSectionPr
               monthTotals.totalShortfall > 0 ? 'text-[#c81e1e]' : 'text-[#059669]'
             }`}
           >
-            {!cfLoaded ? '—' : monthTotals.totalShortfall}
+            {!cfLoaded ? '—' : <AnimatedNumber value={monthTotals.totalShortfall} pulseOnChange />}
           </p>
           <p className="text-[11px] font-mono tabular-nums text-slate-500 mt-0.5 truncate">
             {!cfLoaded
@@ -530,6 +557,9 @@ export const CarryForwardInsightsSection: React.FC<CarryForwardInsightsSectionPr
                     fill="#059669"
                     radius={[3, 3, 0, 0]}
                     maxBarSize={24}
+                    isAnimationActive={!prefersReduced}
+                    animationDuration={450}
+                    animationEasing="ease-out"
                   />
                   <Bar
                     dataKey="shortfall"
@@ -537,6 +567,9 @@ export const CarryForwardInsightsSection: React.FC<CarryForwardInsightsSectionPr
                     fill="#C81E1E"
                     radius={[3, 3, 0, 0]}
                     maxBarSize={24}
+                    isAnimationActive={!prefersReduced}
+                    animationDuration={450}
+                    animationEasing="ease-out"
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -597,6 +630,9 @@ export const CarryForwardInsightsSection: React.FC<CarryForwardInsightsSectionPr
                     fill="#0F2942"
                     radius={[3, 3, 0, 0]}
                     maxBarSize={22}
+                    isAnimationActive={!prefersReduced}
+                    animationDuration={450}
+                    animationEasing="ease-out"
                   />
                   <Line
                     type="monotone"
@@ -606,6 +642,9 @@ export const CarryForwardInsightsSection: React.FC<CarryForwardInsightsSectionPr
                     strokeWidth={2}
                     dot={{ r: 2, fill: '#D97706' }}
                     activeDot={{ r: 4 }}
+                    isAnimationActive={!prefersReduced}
+                    animationDuration={450}
+                    animationEasing="ease-out"
                   />
                 </ComposedChart>
               </ResponsiveContainer>

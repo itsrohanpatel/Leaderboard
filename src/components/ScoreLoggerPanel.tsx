@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { playScoreFeedback } from '../utils/feedback';
+import { EA_DURATION, EA_EASE, EA_SPRING } from '../utils/motion';
 import {
   Calculator,
   Check,
@@ -38,6 +40,7 @@ interface ScoreLoggerPanelProps {
   initialMemberId?: string;
   editingEntry?: ScoreEntry | null;
   isModal?: boolean;
+  soundEnabled?: boolean;
   onClose?: () => void;
   onSwitchAccount?: () => void;
   onAddMember: (name: string, role: string) => Promise<BoardMember>;
@@ -117,6 +120,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
   initialMemberId,
   editingEntry = null,
   isModal = false,
+  soundEnabled = false,
   onClose,
   onSwitchAccount,
   onAddMember,
@@ -177,6 +181,27 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
   const [deletingMetricId, setDeletingMetricId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const scheduleClose = (delayMs: number) => {
+    if (!isModal || !onClose) return;
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      onClose();
+    }, delayMs);
+  };
 
   const activeStages = useMemo(
     () =>
@@ -283,6 +308,9 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
   const stepItemQty = (id: string, delta: number) => {
     const current = getQtyNum(id);
     const next = Math.max(0, Math.min(100, Math.round((current + delta) * 100) / 100));
+    if (next !== current) {
+      playScoreFeedback({ enabled: Boolean(soundEnabled), kind: 'step' });
+    }
     setQuantities((prev) => ({ ...prev, [id]: next === 0 ? '' : String(next) }));
   };
 
@@ -482,9 +510,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
             stageBundle.lines.length === 1 ? 'item' : 'items'
           }) for ${targetMember.name}.`
         );
-        if (isModal && onClose) {
-          setTimeout(() => onClose(), 400);
-        }
+        scheduleClose(400);
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : 'Failed to save score.');
       } finally {
@@ -520,9 +546,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
           note: note.trim(),
         });
         setSuccessMsg(`Updated score entry for ${editingEntry.memberName}.`);
-        if (isModal && onClose) {
-          setTimeout(() => onClose(), 350);
-        }
+        scheduleClose(350);
       } else {
         const effectiveMemberId = isAdmin ? selectedMemberId : ownMemberId;
         const targetMember = members.find((m) => m.id === effectiveMemberId);
@@ -583,9 +607,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
         setSuccessMsg(
           `Logged ${calculatedTotal >= 0 ? '+' : ''}${calculatedTotal} pts for ${targetMember.name}.${ruleUpdatedMsg}`
         );
-        if (isModal && onClose) {
-          setTimeout(() => onClose(), 450);
-        }
+        scheduleClose(450);
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to save score.');
@@ -600,11 +622,17 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
     <motion.div
       initial={isModal ? { opacity: 0, y: 14, scale: 0.98 } : false}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={
+      exit={
         isModal
-          ? { type: 'spring', stiffness: 400, damping: 32 }
-          : { duration: 0.2 }
+          ? {
+              opacity: 0,
+              y: 10,
+              scale: 0.985,
+              transition: { duration: EA_DURATION.micro, ease: EA_EASE },
+            }
+          : undefined
       }
+      transition={isModal ? EA_SPRING.drawer : { duration: EA_DURATION.standard, ease: EA_EASE }}
       className={`ea-card p-4 sm:p-6 space-y-4 sm:space-y-5 ${
         isModal ? 'rounded-t-2xl sm:rounded-2xl pb-safe ea-shadow-float' : 'rounded-2xl'
       }`}
@@ -680,7 +708,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
             {loggerMode === 'stages' && (
               <motion.span
                 layoutId="ea-logger-mode-pill"
-                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                transition={EA_SPRING.snap}
                 className="absolute inset-0 bg-white rounded-lg shadow-xs border border-[var(--color-ea-border)]/70"
               />
             )}
@@ -699,7 +727,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
             {loggerMode === 'custom' && (
               <motion.span
                 layoutId="ea-logger-mode-pill"
-                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                transition={EA_SPRING.snap}
                 className="absolute inset-0 bg-white rounded-lg shadow-xs border border-[var(--color-ea-border)]/70"
               />
             )}
@@ -859,10 +887,15 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                     const active = qty > 0;
                     const linePts = Math.round(stage.points * qty * 100) / 100;
                     return (
-                      <div
+                      <motion.div
                         key={stage.id}
+                        whileTap={{ scale: 0.97 }}
+                        transition={EA_SPRING.pop}
                         onClick={() => {
-                          if (qty === 0) setItemQty(stage.id, '1');
+                          if (qty === 0) {
+                            playScoreFeedback({ enabled: Boolean(soundEnabled), kind: 'step' });
+                            setItemQty(stage.id, '1');
+                          }
                         }}
                         className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                           active
@@ -875,9 +908,10 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                             {idx + 1}. {stage.name}
                           </p>
                           <p
+                            key={`${stage.id}-${active ? linePts : 'idle'}`}
                             className={`text-[11px] font-mono tabular-nums font-semibold ${
                               stage.points < 0 ? 'text-[#C81E1E]' : 'text-emerald-700'
-                            }`}
+                            } ${active ? 'rk-pop-tick inline-block' : ''}`}
                           >
                             {stage.points >= 0 ? `+${stage.points}` : stage.points} each
                             {active ? ` · ${linePts >= 0 ? `+${linePts}` : linePts}` : ''}
@@ -918,7 +952,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                             <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                           </motion.button>
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })}
                 </div>
@@ -940,10 +974,15 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                     const active = qty > 0;
                     const linePts = Math.round(item.points * qty * 100) / 100;
                     return (
-                      <div
+                      <motion.div
                         key={item.id}
+                        whileTap={{ scale: 0.97 }}
+                        transition={EA_SPRING.pop}
                         onClick={() => {
-                          if (qty === 0) setItemQty(item.id, '1');
+                          if (qty === 0) {
+                            playScoreFeedback({ enabled: Boolean(soundEnabled), kind: 'step' });
+                            setItemQty(item.id, '1');
+                          }
                         }}
                         className={`rounded-xl border px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                           active
@@ -957,15 +996,16 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                       >
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-semibold text-slate-900 flex items-start gap-1 leading-snug">
-                            {isReview && <Star className="w-3 h-3 text-amber-500 shrink-0 mt-0.5" />}
+                            {isReview && <Star className={`w-3 h-3 text-amber-500 shrink-0 mt-0.5 ${active ? 'rk-pop-tick' : ''}`} />}
                             <span className="break-words">
                               {isReview ? item.name : item.name.replace(/\s*Candidate$/i, '')}
                             </span>
                           </p>
                           <p
+                            key={`${item.id}-${active ? linePts : 'idle'}`}
                             className={`text-[11px] font-mono tabular-nums font-semibold ${
                               item.points < 0 ? 'text-[var(--color-ea-crimson)]' : 'text-[var(--color-ea-emerald)]'
-                            }`}
+                            } ${active ? 'rk-pop-tick inline-block' : ''}`}
                           >
                             {item.points >= 0 ? `+${item.points}` : item.points} each
                             {active ? ` · ${linePts >= 0 ? `+${linePts}` : linePts}` : ''}
@@ -1006,7 +1046,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                             <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                           </motion.button>
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })}
                 </div>
@@ -1025,10 +1065,15 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                     const active = qty > 0;
                     const linePts = Math.round(item.points * qty * 100) / 100;
                     return (
-                      <div
+                      <motion.div
                         key={item.id}
+                        whileTap={{ scale: 0.97 }}
+                        transition={EA_SPRING.pop}
                         onClick={() => {
-                          if (qty === 0) setItemQty(item.id, '1');
+                          if (qty === 0) {
+                            playScoreFeedback({ enabled: Boolean(soundEnabled), kind: 'step' });
+                            setItemQty(item.id, '1');
+                          }
                         }}
                         className={`rounded-xl border px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                           active
@@ -1045,9 +1090,10 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                             {item.name}
                           </p>
                           <p
+                            key={`${item.id}-${active ? linePts : 'idle'}`}
                             className={`text-[11px] font-mono tabular-nums font-semibold ${
                               isNeg ? 'text-[var(--color-ea-crimson)]' : 'text-[var(--color-ea-emerald)]'
-                            }`}
+                            } ${active ? 'rk-pop-tick inline-block' : ''}`}
                           >
                             {item.points >= 0 ? `+${item.points}` : item.points} each
                             {active ? ` · ${linePts >= 0 ? `+${linePts}` : linePts}` : ''}
@@ -1088,7 +1134,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                             <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                           </motion.button>
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })}
                 </div>
@@ -1127,7 +1173,10 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                   </span>
                 </span>
                 <span
+                  key={stageBundle.hasSelection ? `bundle-total-${stageBundle.totalPoints}` : 'bundle-empty'}
                   className={`inline-flex items-center px-2.5 py-1 rounded-lg border text-sm sm:text-base font-bold font-mono tabular-nums shrink-0 ${
+                    stageBundle.hasSelection ? 'rk-pop-tick ' : ''
+                  }${
                     stageBundle.totalPoints < 0
                       ? 'bg-[var(--color-ea-crimson-soft)] border-red-200 text-[var(--color-ea-crimson)]'
                       : stageBundle.hasSelection
@@ -1142,39 +1191,35 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                 </span>
               </div>
 
-              <AnimatePresence>
-                {stageBundle.hasSelection && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="pt-2 border-t border-[var(--color-ea-border)] flex flex-wrap gap-1.5">
-                      {stageBundle.lines.map((line) => {
-                        const lineTotal = Math.round(line.unitPoints * line.quantity * 100) / 100;
-                        return (
-                          <span
-                            key={line.id}
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-mono tabular-nums ${
-                              lineTotal < 0
-                                ? 'bg-[var(--color-ea-crimson-soft)] border-red-200/80 text-[var(--color-ea-crimson)]'
-                                : 'bg-white border-[var(--color-ea-border)] text-slate-700'
-                            }`}
-                          >
-                            <span className="font-sans font-medium truncate max-w-36">{line.name}</span>
-                            <span className="text-slate-400">×{line.quantity}</span>
-                            <span className="font-bold">
-                              {lineTotal >= 0 ? `+${lineTotal}` : lineTotal}
-                            </span>
+              <div
+                className="rk-panel-collapse"
+                data-open={stageBundle.hasSelection ? 'true' : 'false'}
+                aria-hidden={!stageBundle.hasSelection}
+              >
+                <div className="rk-panel-collapse-inner">
+                  <div className="pt-2 border-t border-[var(--color-ea-border)] flex flex-wrap gap-1.5">
+                    {stageBundle.lines.map((line) => {
+                      const lineTotal = Math.round(line.unitPoints * line.quantity * 100) / 100;
+                      return (
+                        <span
+                          key={line.id}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-mono tabular-nums ${
+                            lineTotal < 0
+                              ? 'bg-[var(--color-ea-crimson-soft)] border-red-200/80 text-[var(--color-ea-crimson)]'
+                              : 'bg-white border-[var(--color-ea-border)] text-slate-700'
+                          }`}
+                        >
+                          <span className="font-sans font-medium truncate max-w-36">{line.name}</span>
+                          <span className="text-slate-400">×{line.quantity}</span>
+                          <span className="font-bold">
+                            {lineTotal >= 0 ? `+${lineTotal}` : lineTotal}
                           </span>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         ) : (
@@ -1392,7 +1437,8 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                     <span>Total</span>
                   </span>
                   <span
-                    className={`text-base font-bold font-mono tabular-nums ${
+                    key={`custom-total-${calculatedTotal}`}
+                    className={`text-base font-bold font-mono tabular-nums rk-pop-tick inline-block ${
                       calculatedTotal >= 0 ? 'text-emerald-700' : 'text-red-700'
                     }`}
                   >
@@ -1502,8 +1548,31 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
             }
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[var(--color-ea-crimson)] rounded-xl hover:bg-[#a61717] disabled:opacity-60 shadow-xs transition-colors whitespace-nowrap"
           >
-            {isEditing ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            <span>
+            {isEditing ? (
+              <Save className="w-4 h-4" />
+            ) : (loggerMode === 'stages' ? stageBundle.totalPoints : calculatedTotal) < 0 ? (
+              <Minus className="w-4 h-4" />
+            ) : (
+              <Plus className="w-4 h-4" />
+            )}
+            <span
+              key={
+                submitting
+                  ? 'submitting'
+                  : isEditing
+                    ? 'editing'
+                    : loggerMode === 'stages'
+                      ? `stage-btn-${stageBundle.totalPoints}`
+                      : `custom-btn-${calculatedTotal}`
+              }
+              className={
+                !submitting &&
+                ((loggerMode === 'stages' && stageBundle.hasSelection) ||
+                  (loggerMode === 'custom' && calculatedTotal !== 0))
+                  ? 'rk-pop-tick inline-block tabular-nums'
+                  : 'tabular-nums'
+              }
+            >
               {submitting
                 ? isEditing
                   ? 'Saving...'
@@ -1516,7 +1585,7 @@ export const ScoreLoggerPanel: React.FC<ScoreLoggerPanelProps> = ({
                           ? `+${stageBundle.totalPoints}`
                           : stageBundle.totalPoints
                       } pts`
-                    : 'Record Score'}
+                    : `Record ${calculatedTotal >= 0 ? `+${calculatedTotal}` : calculatedTotal} pts`}
             </span>
           </motion.button>
         </div>

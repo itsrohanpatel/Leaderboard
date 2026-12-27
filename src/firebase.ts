@@ -12,45 +12,51 @@ interface FirebaseAppletConfig {
   measurementId?: string;
 }
 
-const viteEnv: Record<string, string | undefined> | undefined =
-  typeof import.meta !== 'undefined' && import.meta.env
-    ? (import.meta.env as Record<string, string | undefined>)
-    : undefined;
+const hasImportMetaEnv: boolean =
+  typeof import.meta !== 'undefined' && Boolean(import.meta.env);
 
 const localConfigModules: Record<string, { default?: FirebaseAppletConfig }> =
-  typeof import.meta !== 'undefined' && typeof import.meta.glob === 'function'
+  hasImportMetaEnv
     ? (import.meta.glob('../firebase-applet-config.json', {
         eager: true,
       }) as Record<string, { default?: FirebaseAppletConfig }>)
     : {};
 
 function resolveFirebaseConfig(): FirebaseAppletConfig | null {
-  const rawJson = viteEnv?.VITE_FIREBASE_CONFIG;
+  // Read literal import.meta.env.VITE_* properties so Vite statically inlines them in prod builds.
+  const rawJson = hasImportMetaEnv ? import.meta.env.VITE_FIREBASE_CONFIG : undefined;
   if (typeof rawJson === 'string' && rawJson.trim().length > 0) {
     try {
       const parsed = JSON.parse(rawJson) as Partial<FirebaseAppletConfig>;
       if (parsed.apiKey && parsed.projectId && parsed.appId && parsed.firestoreDatabaseId) {
         return parsed as FirebaseAppletConfig;
       }
+      console.error(
+        'VITE_FIREBASE_CONFIG is missing required fields (apiKey, projectId, appId, firestoreDatabaseId).'
+      );
     } catch {
       console.error('Invalid VITE_FIREBASE_CONFIG JSON.');
     }
   }
 
-  if (
-    viteEnv?.VITE_FIREBASE_API_KEY &&
-    viteEnv?.VITE_FIREBASE_PROJECT_ID &&
-    viteEnv?.VITE_FIREBASE_APP_ID &&
-    viteEnv?.VITE_FIREBASE_DATABASE_ID
-  ) {
+  const apiKey = hasImportMetaEnv ? import.meta.env.VITE_FIREBASE_API_KEY : undefined;
+  const projectId = hasImportMetaEnv ? import.meta.env.VITE_FIREBASE_PROJECT_ID : undefined;
+  const appId = hasImportMetaEnv ? import.meta.env.VITE_FIREBASE_APP_ID : undefined;
+  const firestoreDatabaseId = hasImportMetaEnv
+    ? import.meta.env.VITE_FIREBASE_DATABASE_ID
+    : undefined;
+
+  if (apiKey && projectId && appId && firestoreDatabaseId) {
     return {
-      apiKey: viteEnv.VITE_FIREBASE_API_KEY,
-      authDomain: viteEnv.VITE_FIREBASE_AUTH_DOMAIN,
-      projectId: viteEnv.VITE_FIREBASE_PROJECT_ID,
-      storageBucket: viteEnv.VITE_FIREBASE_STORAGE_BUCKET,
-      messagingSenderId: viteEnv.VITE_FIREBASE_MESSAGING_SENDER_ID,
-      appId: viteEnv.VITE_FIREBASE_APP_ID,
-      firestoreDatabaseId: viteEnv.VITE_FIREBASE_DATABASE_ID,
+      apiKey,
+      authDomain: hasImportMetaEnv ? import.meta.env.VITE_FIREBASE_AUTH_DOMAIN : undefined,
+      projectId,
+      storageBucket: hasImportMetaEnv ? import.meta.env.VITE_FIREBASE_STORAGE_BUCKET : undefined,
+      messagingSenderId: hasImportMetaEnv
+        ? import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID
+        : undefined,
+      appId,
+      firestoreDatabaseId,
     };
   }
 
@@ -63,10 +69,10 @@ function resolveFirebaseConfig(): FirebaseAppletConfig | null {
 }
 
 const firebaseConfig = resolveFirebaseConfig();
+const demoModeFlag = hasImportMetaEnv ? import.meta.env.VITE_DEMO_MODE : undefined;
 
 export const isFirebaseConfigured: boolean = Boolean(firebaseConfig);
-export const isDemoMode: boolean =
-  !isFirebaseConfigured || viteEnv?.VITE_DEMO_MODE === 'true';
+export const isDemoMode: boolean = !isFirebaseConfigured || demoModeFlag === 'true';
 
 let cachedDb: Firestore | null = null;
 

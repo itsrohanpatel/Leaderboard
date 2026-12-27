@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { ADMIN_ACCOUNT_ID, ADMIN_EMAIL, type BoardMember, type ScoreEntry } from '../src/types';
 import { isDemoMode, isFirebaseConfigured } from '../src/firebase';
 import {
@@ -25,6 +27,22 @@ import {
 test('firebase enters demo mode safely when config is absent in Node', () => {
   assert.equal(isFirebaseConfigured, false);
   assert.equal(isDemoMode, true);
+});
+
+test('firebase.ts reads literal import.meta.env.VITE_* keys for Vite static replacement', () => {
+  const src = fs.readFileSync(path.resolve('src/firebase.ts'), 'utf8');
+  assert.doesNotMatch(src, /const\s+viteEnv\b/, 'Do not alias import.meta.env (breaks Vite static replacement)');
+  assert.doesNotMatch(src, /typeof\s+import\.meta\.glob\s*===\s*'function'/, 'Vite removes import.meta.glob at runtime');
+  for (const key of [
+    'VITE_FIREBASE_CONFIG',
+    'VITE_FIREBASE_API_KEY',
+    'VITE_FIREBASE_PROJECT_ID',
+    'VITE_FIREBASE_APP_ID',
+    'VITE_FIREBASE_DATABASE_ID',
+    'VITE_DEMO_MODE',
+  ]) {
+    assert.ok(src.includes(`import.meta.env.${key}`), `Expected literal import.meta.env.${key}`);
+  }
 });
 
 test('demoStore resetDemoData, getDemoAccounts, and switchDemoRole work correctly', () => {

@@ -8,6 +8,7 @@ import {
   shiftMonthKey,
   toMonthKey,
 } from '../utils/dateUtils';
+import { EA_DURATION, EA_EASE, EA_SPRING } from '../utils/motion';
 
 interface ActivityFeedProps {
   entries: ScoreEntry[];
@@ -350,7 +351,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
           <div
             role="group"
             aria-label="Quick category filter"
-            className="flex items-center gap-1 p-1 bg-[var(--color-ea-silver-soft)] border border-[var(--color-ea-border)] rounded-xl overflow-x-auto max-w-full ea-scroll"
+            className="flex items-center gap-1 p-1 pr-2 sm:pr-1 sm:flex-wrap bg-[var(--color-ea-silver-soft)] border border-[var(--color-ea-border)] rounded-xl overflow-x-auto sm:overflow-visible max-w-full ea-scroll"
           >
             {['all', ...availableCategories].map((cat) => {
               const active = categoryFilter === cat;
@@ -367,7 +368,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
                   {active && (
                     <motion.span
                       layoutId="ea-activity-category-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      transition={EA_SPRING.snap}
                       className="absolute inset-0 bg-white rounded-lg shadow-xs border border-[var(--color-ea-border)]/70"
                     />
                   )}
@@ -393,7 +394,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
             className="px-4 py-2.5 rounded-xl bg-[var(--color-ea-crimson-soft)] border border-red-200 text-xs font-medium text-red-800"
           >
             {deleteError}
@@ -455,11 +456,10 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
               return (
                 <motion.section
                   key={group.label}
-                  layout
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: EA_DURATION.standard, ease: EA_EASE }}
                   className="space-y-2.5"
                 >
                   {/* Timeline Day Header */}

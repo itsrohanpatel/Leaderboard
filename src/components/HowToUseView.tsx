@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   Activity,
   ArrowRight,
@@ -33,6 +33,7 @@ import {
   formatAbsPts,
 } from '../utils/engagement';
 import { BadgeMedallion } from './BadgeIcons';
+import { EA_EASE } from '../utils/motion';
 
 interface HowToUseViewProps {
   metrics: BoardMetric[];
@@ -162,7 +163,7 @@ export const HowToUseView: React.FC<HowToUseViewProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {nextBadges.map((nb) => {
-              const widthPct = `${Math.round(Math.max(0.06, Math.min(1, nb.progressRatio)) * 100)}%`;
+              const progressRatio = Math.max(0.06, Math.min(1, nb.progressRatio));
               return (
                 <button
                   key={nb.badgeId}
@@ -182,10 +183,10 @@ export const HowToUseView: React.FC<HowToUseViewProps> = ({
                     </p>
                     <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                       <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: widthPct }}
-                        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                        className={`h-full rounded-full ${
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: progressRatio }}
+                        transition={{ duration: 0.35, ease: EA_EASE }}
+                        className={`h-full w-full origin-left rounded-full ${
                           nb.isTiedForLead ? 'bg-[#d97706]' : 'bg-[#0f2942]'
                         }`}
                       />
@@ -442,16 +443,11 @@ export const HowToUseView: React.FC<HowToUseViewProps> = ({
           />
         </button>
 
-        <AnimatePresence initial={false}>
-          {openSections.features && (
-            <motion.div
-              key="features-body"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden"
-            >
+        <div
+          data-open={openSections.features ? 'true' : 'false'}
+          className="rk-panel-collapse"
+        >
+          <div className="rk-panel-collapse-inner">
               <div className="px-4 sm:px-5 pb-5 pt-1 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
                 <div className="space-y-1 pt-2">
                   <p className="font-bold text-[#0f2942] flex items-center gap-1.5">
@@ -561,9 +557,8 @@ export const HowToUseView: React.FC<HowToUseViewProps> = ({
                   </p>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        </div>
       </section>
 
       {/* Live Current Point Rules */}
@@ -595,16 +590,11 @@ export const HowToUseView: React.FC<HowToUseViewProps> = ({
           )}
         </div>
 
-        <AnimatePresence initial={false}>
-          {openSections.rules && (
-            <motion.div
-              key="rules-body"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden"
-            >
+        <div
+          data-open={openSections.rules ? 'true' : 'false'}
+          className="rk-panel-collapse"
+        >
+          <div className="rk-panel-collapse-inner">
               <div className="px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <p className="text-[11px] font-semibold text-[#059669]">Positive Actions</p>
@@ -642,9 +632,8 @@ export const HowToUseView: React.FC<HowToUseViewProps> = ({
                   </div>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        </div>
       </section>
 
       {/* All 11 Badges Quick Reference */}
@@ -680,16 +669,11 @@ export const HowToUseView: React.FC<HowToUseViewProps> = ({
           </button>
         </div>
 
-        <AnimatePresence initial={false}>
-          {openSections.badges && (
-            <motion.div
-              key="badges-body"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden"
-            >
+        <div
+          data-open={openSections.badges ? 'true' : 'false'}
+          className="rk-panel-collapse"
+        >
+          <div className="rk-panel-collapse-inner">
               <div className="px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {BADGE_CATALOG.map((badge) => (
                   <div
@@ -709,9 +693,8 @@ export const HowToUseView: React.FC<HowToUseViewProps> = ({
                   </div>
                 ))}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        </div>
       </section>
     </div>
   );

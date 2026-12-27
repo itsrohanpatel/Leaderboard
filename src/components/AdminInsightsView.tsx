@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
   ArrowUpDown,
@@ -36,6 +36,8 @@ import {
   WorkspaceProfile,
 } from '../types';
 import { CarryForwardInsightsSection } from './CarryForwardInsightsSection';
+import { AnimatedNumber } from './AnimatedNumber';
+import { EA_DURATION, EA_EASE, EA_SPRING } from '../utils/motion';
 import {
   formatMonthLabel,
   formatShortMonthLabel,
@@ -307,6 +309,7 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
   const [compareSort, setCompareSort] = useState<CompareSort>('net_desc');
   const [breakdownTab, setBreakdownTab] = useState<BreakdownTab>('all');
   const [expandedRuleKey, setExpandedRuleKey] = useState<string | null>(null);
+  const prefersReduced = useReducedMotion() ?? false;
 
   const currentMonthKey = useMemo(() => getCurrentMonthKey(), []);
   const isViewingCurrentMonth = selectedMonth === currentMonthKey;
@@ -902,8 +905,8 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0 }}
-          className="ea-card rounded-2xl p-4 sm:px-5 sm:py-4 min-w-0 border-t-2 border-t-[#0f2942]"
+          transition={{ duration: EA_DURATION.standard, delay: 0, ease: EA_EASE }}
+          className="ea-card rk-card-lift rounded-2xl p-4 sm:px-5 sm:py-4 min-w-0 border-t-2 border-t-[#0f2942]"
         >
           <p className="text-[11px] font-medium text-slate-500 truncate">Net Points</p>
           <p
@@ -911,7 +914,15 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
               summary.netPoints < 0 ? 'text-[#c81e1e]' : 'text-[#0f2942]'
             }`}
           >
-            {loading ? '—' : `${fmtPts(summary.netPoints)} pts`}
+            {loading ? (
+              '—'
+            ) : (
+              <AnimatedNumber
+                value={summary.netPoints}
+                formatter={(val) => `${fmtPts(val)} pts`}
+                pulseOnChange={false}
+              />
+            )}
           </p>
           <p className="text-[11px] font-mono tabular-nums text-slate-500 mt-0.5 truncate">
             {loading
@@ -923,8 +934,8 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.04 }}
-          className="ea-card rounded-2xl p-4 sm:px-5 sm:py-4 min-w-0 border-t-2 border-t-[#c81e1e]"
+          transition={{ duration: EA_DURATION.standard, delay: EA_DURATION.staggerStep, ease: EA_EASE }}
+          className="ea-card rk-card-lift rounded-2xl p-4 sm:px-5 sm:py-4 min-w-0 border-t-2 border-t-[#c81e1e]"
         >
           <p className="text-[11px] font-medium text-slate-500 truncate">Drop-Off Deductions</p>
           <p
@@ -932,7 +943,15 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
               summary.negativePoints < 0 ? 'text-[#c81e1e]' : 'text-[#059669]'
             }`}
           >
-            {loading ? '—' : `${fmtPts(summary.negativePoints)} pts`}
+            {loading ? (
+              '—'
+            ) : (
+              <AnimatedNumber
+                value={summary.negativePoints}
+                formatter={(val) => `${fmtPts(val)} pts`}
+                pulseOnChange={false}
+              />
+            )}
           </p>
           <p className="text-[11px] text-slate-500 mt-0.5 truncate">
             {loading
@@ -944,16 +963,26 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.08 }}
-          className="ea-card rounded-2xl p-4 sm:px-5 sm:py-4 min-w-0 border-t-2 border-t-[#059669]"
+          transition={{
+            duration: EA_DURATION.standard,
+            delay: EA_DURATION.staggerStep * 2,
+            ease: EA_EASE,
+          }}
+          className="ea-card rk-card-lift rounded-2xl p-4 sm:px-5 sm:py-4 min-w-0 border-t-2 border-t-[#059669]"
         >
           <p className="text-[11px] font-medium text-slate-500 truncate">Conversion Rate</p>
           <p className="mt-1.5 text-lg sm:text-xl font-bold font-mono tabular-nums text-[#0f2942] truncate">
-            {loading
-              ? '—'
-              : summary.conversionRate !== null
-                ? `${summary.conversionRate}%`
-                : '—'}
+            {loading ? (
+              '—'
+            ) : summary.conversionRate !== null ? (
+              <AnimatedNumber
+                value={summary.conversionRate}
+                formatter={(val) => `${Math.round(val * 10) / 10}%`}
+                pulseOnChange={false}
+              />
+            ) : (
+              '—'
+            )}
           </p>
           <p className="text-[11px] text-slate-500 mt-0.5 truncate">
             {loading ? '—' : summary.conversionSub}
@@ -963,12 +992,27 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.12 }}
-          className="ea-card rounded-2xl p-4 sm:px-5 sm:py-4 min-w-0 border-t-2 border-t-[#d97706]"
+          transition={{
+            duration: EA_DURATION.standard,
+            delay: EA_DURATION.staggerStep * 3,
+            ease: EA_EASE,
+          }}
+          className="ea-card rk-card-lift rounded-2xl p-4 sm:px-5 sm:py-4 min-w-0 border-t-2 border-t-[#d97706]"
         >
           <p className="text-[11px] font-medium text-slate-500 truncate">Active Team</p>
           <p className="mt-1.5 text-lg sm:text-xl font-bold font-mono tabular-nums text-[#0f2942] truncate">
-            {loading ? '—' : `${summary.activeCount} / ${members.length}`}
+            {loading ? (
+              '—'
+            ) : (
+              <>
+                <AnimatedNumber
+                  value={summary.activeCount}
+                  formatter={(val) => `${Math.round(val)}`}
+                  pulseOnChange={false}
+                />
+                {` / ${members.length}`}
+              </>
+            )}
           </p>
           <p className="text-[11px] font-mono tabular-nums text-slate-500 mt-0.5 truncate">
             {loading ? '—' : `Avg ${fmtPts(summary.avgPerActive)} pts / active`}
@@ -1001,24 +1045,38 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
             <button
               type="button"
               onClick={() => setTrendMode('daily')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+              className={`relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                 trendMode === 'daily'
-                  ? 'bg-white text-[#0f2942] shadow-xs'
+                  ? 'text-[#0f2942]'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Daily
+              {trendMode === 'daily' && (
+                <motion.span
+                  layoutId="insights-trend-mode-pill"
+                  transition={EA_SPRING.snap}
+                  className="absolute inset-0 bg-white rounded-lg shadow-xs"
+                />
+              )}
+              <span className="relative z-10">Daily</span>
             </button>
             <button
               type="button"
               onClick={() => setTrendMode('monthly')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+              className={`relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                 trendMode === 'monthly'
-                  ? 'bg-white text-[#0f2942] shadow-xs'
+                  ? 'text-[#0f2942]'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              6-Month
+              {trendMode === 'monthly' && (
+                <motion.span
+                  layoutId="insights-trend-mode-pill"
+                  transition={EA_SPRING.snap}
+                  className="absolute inset-0 bg-white rounded-lg shadow-xs"
+                />
+              )}
+              <span className="relative z-10">6-Month</span>
             </button>
           </div>
         </div>
@@ -1076,6 +1134,9 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
                   fill="#059669"
                   radius={[3, 3, 0, 0]}
                   maxBarSize={28}
+                  isAnimationActive={!prefersReduced}
+                  animationDuration={450}
+                  animationEasing="ease-out"
                 />
                 <Bar
                   dataKey="negative"
@@ -1084,6 +1145,9 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
                   fill="#C81E1E"
                   radius={[0, 0, 3, 3]}
                   maxBarSize={28}
+                  isAnimationActive={!prefersReduced}
+                  animationDuration={450}
+                  animationEasing="ease-out"
                 />
                 <Line
                   type="monotone"
@@ -1093,6 +1157,9 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
                   strokeWidth={2}
                   dot={{ r: 2.5, fill: '#0F2942' }}
                   activeDot={{ r: 4 }}
+                  isAnimationActive={!prefersReduced}
+                  animationDuration={450}
+                  animationEasing="ease-out"
                 />
               </ComposedChart>
             </ResponsiveContainer>
@@ -1137,7 +1204,7 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
                     {active && (
                       <motion.span
                         layoutId="insights-breakdown-tab"
-                        transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                        transition={EA_SPRING.snap}
                         className="absolute inset-0 bg-white rounded-lg shadow-xs"
                       />
                     )}
@@ -1194,7 +1261,14 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
                     />
                     <ReferenceLine x={0} stroke="#CBD5E1" />
                     <Tooltip content={<RuleTooltip />} />
-                    <Bar dataKey="netPoints" radius={3} maxBarSize={22}>
+                    <Bar
+                      dataKey="netPoints"
+                      radius={3}
+                      maxBarSize={22}
+                      isAnimationActive={!prefersReduced}
+                      animationDuration={450}
+                      animationEasing="ease-out"
+                    >
                       {visibleBreakdown.map((entry) => (
                         <Cell key={entry.key} fill={entry.barColor} />
                       ))}
@@ -1269,16 +1343,11 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
                         </div>
                       </button>
 
-                      <AnimatePresence initial={false}>
-                        {isExpanded && (
-                          <motion.div
-                            key={`${row.key}-details`}
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                            className="overflow-hidden"
-                          >
+                      <div
+                        data-open={isExpanded ? 'true' : 'false'}
+                        className="rk-panel-collapse"
+                      >
+                        <div className="rk-panel-collapse-inner">
                             <div className="mb-2.5 px-3.5 py-3 rounded-xl bg-[#f9fafc] border border-slate-200/70 space-y-2.5 text-xs">
                               <div className="space-y-1">
                                 <p className="text-[11px] font-semibold text-slate-500">
@@ -1356,9 +1425,8 @@ export const AdminInsightsView: React.FC<AdminInsightsViewProps> = ({
                                 </div>
                               </div>
                             </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}

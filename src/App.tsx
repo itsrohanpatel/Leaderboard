@@ -126,6 +126,7 @@ import {
   playScoreFeedback,
   saveSoundEnabled,
 } from './utils/feedback';
+import { EA_DURATION, EA_EASE, EA_SPRING } from './utils/motion';
 import {
   getDemoAccounts,
   resetDemoData,
@@ -228,6 +229,8 @@ function MainApp() {
 
   const [linkCopied, setLinkCopied] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadSoundEnabled());
+  const soundEnabledRef = useRef<boolean>(soundEnabled);
+  soundEnabledRef.current = soundEnabled;
   const [celebrationEvent, setCelebrationEvent] = useState<CelebrationEvent | null>(null);
   const [activeReplay, setActiveReplay] = useState<ScoreReplayPayload | null>(null);
   const confettiTimerRef = useRef<number | null>(null);
@@ -274,7 +277,12 @@ function MainApp() {
       setActiveTab('leaderboard');
       setSelectedMonth(payload.monthKey);
 
-      if (payload.isDeduction || payload.deltaPoints === 0) {
+      if (payload.isDeduction) {
+        playScoreFeedback({ enabled: soundEnabledRef.current, kind: 'deduction' });
+        return;
+      }
+
+      if (payload.deltaPoints === 0) {
         return;
       }
 
@@ -282,40 +290,46 @@ function MainApp() {
         payload.rankDelta > 0 ||
         payload.newlyEarnedBadges.length > 0 ||
         payload.crossedMilestone !== null ||
-        payload.hasPlacement;
+        payload.hasPlacement ||
+        payload.claimedFirstPlace;
 
-      playScoreFeedback({
-        enabled: soundEnabled,
-        kind: isMajor ? 'major' : 'tap',
-      });
+      if (!isMajor) {
+        playScoreFeedback({ enabled: soundEnabledRef.current, kind: 'tap' });
+        return;
+      }
 
-      if (isMajor) {
-        const prefersReduced =
-          typeof window !== 'undefined' &&
-          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        const fire = () => {
-          setCelebrationEvent({
-            id: `replay-confetti-${payload.id}`,
-            memberName: payload.memberName,
-            deltaPoints: payload.deltaPoints,
-            headline: `+${payload.deltaPoints} pts`,
-            sublabel: '',
-            confetti: true,
-            kind: 'major',
-            confettiOnly: true,
-          });
-        };
-        if (prefersReduced) {
+      const climaxKind = payload.claimedFirstPlace
+        ? 'crown'
+        : payload.rankDelta > 0
+          ? 'rankUp'
+          : 'major';
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const fire = () => {
+        playScoreFeedback({ enabled: soundEnabledRef.current, kind: climaxKind });
+        setCelebrationEvent({
+          id: `replay-confetti-${payload.id}`,
+          memberName: payload.memberName,
+          deltaPoints: payload.deltaPoints,
+          headline: `+${payload.deltaPoints} pts`,
+          sublabel: '',
+          confetti: true,
+          kind: 'major',
+          confettiOnly: true,
+        });
+      };
+      if (prefersReduced) {
+        fire();
+      } else {
+        confettiTimerRef.current = window.setTimeout(() => {
+          confettiTimerRef.current = null;
           fire();
-        } else {
-          confettiTimerRef.current = window.setTimeout(() => {
-            confettiTimerRef.current = null;
-            fire();
-          }, 1140);
-        }
+        }, 1140);
       }
     },
-    [soundEnabled]
+    []
   );
 
   const handleClearReplay = useCallback(() => {
@@ -352,6 +366,7 @@ function MainApp() {
   const handleToggleSound = () => {
     setSoundEnabled((prev) => {
       const next = !prev;
+      soundEnabledRef.current = next;
       saveSoundEnabled(next);
       if (next) {
         playScoreFeedback({ enabled: true, kind: 'toggle' });
@@ -1169,14 +1184,12 @@ function MainApp() {
           </div>
         )}
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16 }}
-          >
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0.82, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.16, ease: EA_EASE }}
+        >
         {activeTab === 'leaderboard' && (
           <div>
             <LeaderboardView
@@ -1249,7 +1262,7 @@ function MainApp() {
         )}
 
         {activeTab === 'sheet' && (
-          <div key="tab-sheet" className="rk-view-enter">
+          <div key="tab-sheet">
             <CarryForwardView
               boardId={boardId}
               session={session}
@@ -1264,6 +1277,8 @@ function MainApp() {
               loaded={cfLoaded}
               seeding={cfSeeding}
               seedError={cfSeedError}
+              soundEnabled={soundEnabled}
+              onToggleSound={handleToggleSound}
               onRetrySeed={() => {
                 cfSeedTriggeredRef.current.add(boardId);
                 runDec2026Seed();
@@ -1359,7 +1374,7 @@ function MainApp() {
         )}
 
         {activeTab === 'badges' && (
-          <div key="tab-badges" className="rk-view-enter">
+          <div key="tab-badges">
             <BadgesShowcaseView
               members={members}
               entries={entries}
@@ -1373,7 +1388,7 @@ function MainApp() {
         )}
 
         {activeTab === 'guide' && (
-          <div key="tab-guide" className="rk-view-enter">
+          <div key="tab-guide">
             <HowToUseView
               metrics={metrics}
               members={members}
@@ -1390,7 +1405,7 @@ function MainApp() {
         )}
 
         {activeTab === 'insights' && isAdmin && (
-          <div key="tab-insights" className="rk-view-enter">
+          <div key="tab-insights">
             <AdminInsightsView
               members={members}
               metrics={metrics}
@@ -1412,7 +1427,7 @@ function MainApp() {
         )}
 
         {activeTab === 'activity' && (
-          <div key="tab-activity" className="rk-view-enter">
+          <div key="tab-activity">
             <ActivityFeed
               entries={entries}
               members={members}
@@ -1428,7 +1443,7 @@ function MainApp() {
         )}
 
         {activeTab === 'manage' && (
-          <div key="tab-manage" className="space-y-5 sm:space-y-6 rk-view-enter">
+          <div key="tab-manage" className="space-y-5 sm:space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div
                 role="group"
@@ -1438,28 +1453,42 @@ function MainApp() {
                 <button
                   type="button"
                   onClick={() => setManageSection('rules')}
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                  className={`relative inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                     manageSection === 'rules'
-                      ? 'bg-white text-[#0F2942] shadow-xs'
+                      ? 'text-[#0F2942]'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Score Rules</span>
+                  {manageSection === 'rules' && (
+                    <motion.span
+                      layoutId="manage-section-pill"
+                      transition={EA_SPRING.snap}
+                      className="absolute inset-0 bg-white rounded-md shadow-xs"
+                    />
+                  )}
+                  <SlidersHorizontal className="relative z-10 w-3.5 h-3.5 shrink-0" />
+                  <span className="relative z-10 truncate">Score Rules</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setManageSection('team')}
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                  className={`relative inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                     manageSection === 'team'
-                      ? 'bg-white text-[#0F2942] shadow-xs'
+                      ? 'text-[#0F2942]'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Users className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Teammates &amp; Boards</span>
+                  {manageSection === 'team' && (
+                    <motion.span
+                      layoutId="manage-section-pill"
+                      transition={EA_SPRING.snap}
+                      className="absolute inset-0 bg-white rounded-md shadow-xs"
+                    />
+                  )}
+                  <Users className="relative z-10 w-3.5 h-3.5 shrink-0" />
+                  <span className="relative z-10 truncate">Teammates &amp; Boards</span>
                   {pendingResetCount > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-bold text-white bg-[#C81E1E] rounded-full tabular-nums shrink-0">
+                    <span className="relative z-10 inline-flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-bold text-white bg-[#C81E1E] rounded-full tabular-nums shrink-0">
                       {pendingResetCount}
                     </span>
                   )}
@@ -1582,8 +1611,7 @@ function MainApp() {
             )}
           </div>
         )}
-          </motion.div>
-        </AnimatePresence>
+        </motion.div>
 
         {/* Quiet RK HR Management Footer */}
         <footer className="border-t border-slate-200/80 pt-5 mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
@@ -1608,24 +1636,31 @@ function MainApp() {
       </div>
 
       {/* Log / Edit Score Modal */}
-      {showScoreModal && session && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45 rk-backdrop-in"
-        >
-          <div className="w-full max-w-2xl mx-auto max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-xl rk-modal-in">
-            <ScoreLoggerPanel
-              boardId={boardId}
-              members={members}
-              metrics={metrics}
-              scoringPolicy={board?.scoringPolicy || 'cumulative'}
-              currentAccountId={session.accountId}
-              currentUserEmail={session.email}
-              isAdmin={isAdmin}
-              initialMemberId={scoreModalMemberId}
-              editingEntry={editingEntry}
-              isModal
+      <AnimatePresence>
+        {showScoreModal && session && (
+          <motion.div
+            key="score-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45"
+          >
+            <div className="w-full max-w-2xl mx-auto max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-xl">
+              <ScoreLoggerPanel
+                boardId={boardId}
+                members={members}
+                metrics={metrics}
+                scoringPolicy={board?.scoringPolicy || 'cumulative'}
+                currentAccountId={session.accountId}
+                currentUserEmail={session.email}
+                isAdmin={isAdmin}
+                soundEnabled={soundEnabled}
+                initialMemberId={scoreModalMemberId}
+                editingEntry={editingEntry}
+                isModal
               onClose={() => {
                 setShowScoreModal(false);
                 setEditingEntry(null);
@@ -1724,22 +1759,38 @@ function MainApp() {
                   triggerReplayAfterSave(pendingReplay);
                 }
               }}
-            />
-          </div>
-        </div>
-      )}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Add Teammate Modal (Admin only) */}
-      {showAddMemberModal && session && isAdmin && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45"
-        >
-          <form
-            onSubmit={handleAddMemberModalSubmit}
-            className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white border border-slate-200 rounded-t-2xl sm:rounded-xl p-5 sm:p-6 pb-safe space-y-4 shadow-xl"
+      <AnimatePresence>
+        {showAddMemberModal && session && isAdmin && (
+          <motion.div
+            key="add-member-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45"
           >
+            <motion.form
+              onSubmit={handleAddMemberModalSubmit}
+              initial={{ opacity: 0, y: 16, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{
+                opacity: 0,
+                y: 10,
+                scale: 0.98,
+                transition: { duration: EA_DURATION.micro, ease: EA_EASE },
+              }}
+              transition={EA_SPRING.drawer}
+              className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white border border-slate-200 rounded-t-2xl sm:rounded-xl p-5 sm:p-6 pb-safe space-y-4 shadow-xl"
+            >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-slate-900">Add Teammate to Board</h2>
               <button
@@ -1796,21 +1847,37 @@ function MainApp() {
                 {addingMemberModal ? 'Adding...' : 'Add Teammate'}
               </button>
             </div>
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Create New Board Modal */}
-      {showNewBoardModal && session && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45"
-        >
-          <form
-            onSubmit={handleCreateNewBoard}
-            className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white border border-slate-200 rounded-t-2xl sm:rounded-xl p-5 sm:p-6 pb-safe space-y-4 shadow-xl"
+      <AnimatePresence>
+        {showNewBoardModal && session && (
+          <motion.div
+            key="new-board-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: EA_DURATION.micro, ease: EA_EASE }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45"
           >
+            <motion.form
+              onSubmit={handleCreateNewBoard}
+              initial={{ opacity: 0, y: 16, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{
+                opacity: 0,
+                y: 10,
+                scale: 0.98,
+                transition: { duration: EA_DURATION.micro, ease: EA_EASE },
+              }}
+              transition={EA_SPRING.drawer}
+              className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white border border-slate-200 rounded-t-2xl sm:rounded-xl p-5 sm:p-6 pb-safe space-y-4 shadow-xl"
+            >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-slate-900">Create New Board</h2>
               <button
@@ -1867,80 +1934,90 @@ function MainApp() {
                 {creatingBoard ? 'Creating...' : 'Create Board'}
               </button>
             </div>
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Email + Name Login Modal */}
-      {showLoginModal && (
-        <LoginModal
-          promptReason={loginPromptReason}
-          onClose={() => {
-            setShowLoginModal(false);
-            setPendingAction(null);
-          }}
-          onLogin={handleLogin}
-        />
-      )}
+      <AnimatePresence>
+        {showLoginModal && (
+          <LoginModal
+            key="login-modal"
+            promptReason={loginPromptReason}
+            onClose={() => {
+              setShowLoginModal(false);
+              setPendingAction(null);
+            }}
+            onLogin={handleLogin}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Account Settings & Delete Account Modal */}
-      {showAccountModal && session && (
-        <AccountModal
-          session={session}
-          initialFocusSection={accountFocusSection}
-          hasUnsavedDraft={hasQuickScoreDraft(boardId, session.accountId)}
-          onClose={() => {
-            setShowAccountModal(false);
-            setAccountFocusSection('profile');
-          }}
-          onUpdateProfile={async ({ name, department }) => {
-            const updated = await updateAccountProfile({
-              session,
-              name,
-              department,
-              currentBoardId: boardId,
-            });
-            setSession(updated);
-          }}
-          onSetPassword={async (newPassword) => {
-            const updated = await setAccountPassword({ session, newPassword });
-            setSession(updated);
-          }}
-          onChangePassword={async ({ currentPassword, newPassword }) => {
-            const updated = await changeAccountPassword({
-              session,
-              currentPassword,
-              newPassword,
-            });
-            setSession(updated);
-          }}
-          onSignOut={handleSignOut}
-          onDeleteAccount={handleDeleteAccount}
-        />
-      )}
-      {session && ownCfColumn && missedCheckInDays.length > 0 && (
-        <LeaveCheckInModal
-          memberName={ownCfColumn.displayName}
-          missedDays={missedCheckInDays}
-          fullDayTarget={cfConfig.fullDayTarget}
-          halfDayTarget={cfConfig.halfDayTarget}
-          onSubmit={async (items) => {
-            await submitLeaveCheckInBatch({
-              boardId,
-              columnId: ownCfColumn.columnId,
-              memberName: ownCfColumn.displayName,
-              actorAccountId: session.accountId,
-              items,
-            });
-            checkInSnoozedKeysRef.current.add(`${boardId}:${session.accountId}`);
-            setCheckInSnoozeTick((n) => n + 1);
-          }}
-          onSnooze={() => {
-            checkInSnoozedKeysRef.current.add(`${boardId}:${session.accountId}`);
-            setCheckInSnoozeTick((n) => n + 1);
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {showAccountModal && session && (
+          <AccountModal
+            key="account-modal"
+            session={session}
+            initialFocusSection={accountFocusSection}
+            hasUnsavedDraft={hasQuickScoreDraft(boardId, session.accountId)}
+            onClose={() => {
+              setShowAccountModal(false);
+              setAccountFocusSection('profile');
+            }}
+            onUpdateProfile={async ({ name, department }) => {
+              const updated = await updateAccountProfile({
+                session,
+                name,
+                department,
+                currentBoardId: boardId,
+              });
+              setSession(updated);
+            }}
+            onSetPassword={async (newPassword) => {
+              const updated = await setAccountPassword({ session, newPassword });
+              setSession(updated);
+            }}
+            onChangePassword={async ({ currentPassword, newPassword }) => {
+              const updated = await changeAccountPassword({
+                session,
+                currentPassword,
+                newPassword,
+              });
+              setSession(updated);
+            }}
+            onSignOut={handleSignOut}
+            onDeleteAccount={handleDeleteAccount}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {session && ownCfColumn && missedCheckInDays.length > 0 && (
+          <LeaveCheckInModal
+            key="leave-checkin-modal"
+            memberName={ownCfColumn.displayName}
+            missedDays={missedCheckInDays}
+            fullDayTarget={cfConfig.fullDayTarget}
+            halfDayTarget={cfConfig.halfDayTarget}
+            onSubmit={async (items) => {
+              await submitLeaveCheckInBatch({
+                boardId,
+                columnId: ownCfColumn.columnId,
+                memberName: ownCfColumn.displayName,
+                actorAccountId: session.accountId,
+                items,
+              });
+              checkInSnoozedKeysRef.current.add(`${boardId}:${session.accountId}`);
+              setCheckInSnoozeTick((n) => n + 1);
+            }}
+            onSnooze={() => {
+              checkInSnoozedKeysRef.current.add(`${boardId}:${session.accountId}`);
+              setCheckInSnoozeTick((n) => n + 1);
+            }}
+          />
+        )}
+      </AnimatePresence>
       <CelebrationOverlay
         event={celebrationEvent}
         onComplete={handleCelebrationComplete}
@@ -1954,7 +2031,7 @@ function MainApp() {
             initial={{ opacity: 0, y: 12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: EA_DURATION.tab, ease: EA_EASE }}
             className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2942] text-white text-xs font-semibold ea-shadow-float border border-white/10"
           >
             <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />

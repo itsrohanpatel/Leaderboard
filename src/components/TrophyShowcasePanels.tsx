@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, Trophy } from 'lucide-react';
 import { formatMonthLabel } from '../utils/dateUtils';
 import { MonthlyHallOfFameEntry, PodiumWinner } from '../utils/trophies';
+import { EA_DURATION, EA_EASE } from '../utils/motion';
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -177,7 +178,7 @@ export const HallOfFamePanel: React.FC<HallOfFamePanelProps> = ({
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: EA_DURATION.standard, ease: EA_EASE }}
         className="ea-card rounded-2xl p-10 sm:p-12 text-center space-y-3"
       >
         <div className="w-13 h-13 rounded-2xl bg-[var(--color-ea-gold-soft)] border border-[var(--color-ea-gold)]/25 flex items-center justify-center mx-auto ea-shadow-podium-gold">
@@ -208,9 +209,9 @@ export const HallOfFamePanel: React.FC<HallOfFamePanelProps> = ({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.3,
-              delay: Math.min(idx * 0.05, 0.25),
-              ease: [0.16, 1, 0.3, 1],
+              duration: EA_DURATION.standard,
+              delay: Math.min(idx * EA_DURATION.staggerStep, 0.2),
+              ease: EA_EASE,
             }}
             className="ea-card-interactive rounded-2xl overflow-hidden flex flex-col group"
           >
